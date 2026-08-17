@@ -1,0 +1,19 @@
+
+/*!
+ * @addtogroup components
+ * @{
+ */
+
+/*!
+@defgroup tmp1075 TMP1075 Driver
+@brief Component driver for TMP1075 I2C bus temperature sensor
+@details Component driver for TMP1075 I2C bus temperature sensor
+
+This sensor supports temperature sensing with the following capabilities:
+- 12 Bit resolution, MSB aligned
+- High / Low limits
+- configuration / interrupt management
+*/
+
+/** @} */
+
