@@ -3,7 +3,7 @@
 ** ###################################################################
 **
 ** Copyright 2023-2024 NXP
-** Copyright (c) 2024 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
+** Copyright (c) 2024-2026 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
 **
 ** Redistribution and use in source and binary forms, with or without modification,
 ** are permitted provided that the following conditions are met:
@@ -57,6 +57,7 @@
 #include "fsl_pcal6408a.h"
 #include "fsl_pf09.h"
 #include "fsl_pf53.h"
+#include "rx8130.h"
 
 /* Defines */
 
@@ -83,6 +84,9 @@ extern PF53_Type g_pf5302Dev;
 
 /*! Handle to access GPIO Expander */
 extern PCAL6408A_Type g_pcal9538Dev;
+
+/*! Handle to access RX8130 RTC */
+extern RX8130_Type g_rx8130Dev;
 
 #endif /* SOM_REV */
 

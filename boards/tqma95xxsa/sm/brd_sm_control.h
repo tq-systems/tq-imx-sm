@@ -69,7 +69,11 @@
 /** @} */
 
 /*! Number of board controls */
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+#define BRD_SM_NUM_CTRL  3UL
+#else
 #define BRD_SM_NUM_CTRL  2UL
+#endif
 
 /*! Total number of controls */
 #define SM_NUM_CTRL  (DEV_SM_NUM_CTRL + BRD_SM_NUM_CTRL)
@@ -78,8 +82,12 @@
  * @name BRD_SM control domain indexes
  */
 /** @{ */
-#define BRD_SM_CTRL_TEST    (DEV_SM_NUM_CTRL + 0U)  /*!< Test */
-#define BRD_SM_CTRL_TEST_A  (DEV_SM_NUM_CTRL + 1U)  /*!< Test action */
+#define BRD_SM_CTRL_TEST        (DEV_SM_NUM_CTRL + 0U)  /*!< Test */
+#define BRD_SM_CTRL_TEST_A      (DEV_SM_NUM_CTRL + 1U)  /*!< Test action */
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+#define BRD_SM_CTRL_RX8130      (DEV_SM_NUM_CTRL + 2U)  /*!< RX8130 RTC raw access */
+#endif
+/* TODO: wake, button, ... */
 /** @} */
 
 /* Types */
@@ -219,4 +227,3 @@ void BRD_SM_ControlHandler(uint8_t status, uint8_t val);
 #endif /* BRD_SM_CONTROL_H */
 
 /** @} */
-

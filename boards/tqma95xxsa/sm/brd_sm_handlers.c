@@ -3,7 +3,7 @@
 ** ###################################################################
 **
 ** Copyright 2023-2025 NXP
-** Copyright (c) 2024-2025 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
+** Copyright (c) 2024-2026 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
 **
 ** Redistribution and use in source and binary forms, with or without modification,
 ** are permitted provided that the following conditions are met:
@@ -55,6 +55,8 @@
 
 #if (defined(SOM_REV) && (SOM_REV >= 200))
 
+/* RTC Address */
+#define BOARD_RX8130_DEV_ADDR       0x32U
 /* GPIO Expander Address */
 #define BOARD_PCAL9538_DEV_ADDR     0x73U
 /*! Initial port expander interrupt mask */
@@ -82,6 +84,8 @@ PF53_Type g_pf5302Dev;
 
 /* GPIO Expander TQMa95xxSA */
 PCAL6408A_Type g_pcal9538Dev;
+/* RTC RX8130 TQMa95xxSA */
+RX8130_Type g_rx8130Dev;
 
 #endif /* SOM_REV */
 
@@ -106,6 +110,8 @@ static void BRD_SM_Pf09Handler(void);
 
 static int32_t BRD_SM_Pcal9538Init(LPI2C_Type *const systemBus);
 static void BRD_SM_Pcal9538Handler(void);
+
+static int32_t BRD_SM_Rx8130Init(LPI2C_Type *const systemBus);
 
 #endif /* SOM_REV */
 
@@ -258,6 +264,11 @@ int32_t BRD_SM_SerialDevicesInit(void)
 #if (defined(SOM_REV) && (SOM_REV >= 200))
     if (status == SM_ERR_SUCCESS)
     {
+        status = BRD_SM_Rx8130Init(s_i2cBases[BOARD_I2C_INSTANCE]);
+    }
+
+    if (status == SM_ERR_SUCCESS)
+    {
         status = BRD_SM_Pcal9538Init(s_i2cBases[BOARD_I2C_INSTANCE]);
     }
 #endif /* SOM_REV */
@@ -328,6 +339,23 @@ static void BRD_SM_Pf09Handler(void)
 }
 
 #if (defined(SOM_REV) && (SOM_REV >= 200))
+
+static int32_t BRD_SM_Rx8130Init(LPI2C_Type *const systemBus)
+{
+    int32_t status = SM_ERR_SUCCESS;
+
+    /* Fill in RX8130 RTC handle */
+    g_rx8130Dev.i2cBase = systemBus;
+    g_rx8130Dev.devAddr = BOARD_RX8130_DEV_ADDR;
+
+    /* Initialize RX8130 RTC */
+    if (!RX8130_Init(&g_rx8130Dev))
+    {
+        status = SM_ERR_HARDWARE_ERROR;
+    }
+
+    return status;
+}
 
 static int32_t BRD_SM_Pcal9538Init(LPI2C_Type *const systemBus)
 {
