@@ -1,0 +1,5 @@
+/*!
+@defgroup clk_time Clock time library
+@brief Module of clock time conversion library functions.
+@details Clock conversion functions for RTC.
+*/
