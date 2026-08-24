@@ -53,6 +53,18 @@
 #define BOARD_PF5301_DEV_ADDR       0x2AU
 #define BOARD_PF5302_DEV_ADDR       0x29U
 
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+
+/* GPIO Expander Address */
+#define BOARD_PCAL9538_DEV_ADDR     0x73U
+/*! Initial port expander interrupt mask */
+#define PCAL9538_INITIAL_MASK                  0x80U
+/* GPIO1 IRQ for port expander */
+#define BOARD_PCAL9538_GPIO1_IRQNUM  0U
+
+#endif /* SOM_REV */
+
+
 /* GPIO1 IRQ for PMIC */
 #define BOARD_PF09_GPIO1_IRQNUM     14U
 
@@ -65,6 +77,13 @@
 PF09_Type g_pf09Dev;
 PF53_Type g_pf5301Dev;
 PF53_Type g_pf5302Dev;
+
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+
+/* GPIO Expander TQMa95xxSA */
+PCAL6408A_Type g_pcal9538Dev;
+
+#endif /* SOM_REV */
 
 irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX] =
 {
@@ -82,6 +101,13 @@ uint32_t g_pmicFaultFlags = 0U;
 /* Local functions */
 
 static void BRD_SM_Pf09Handler(void);
+
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+
+static int32_t BRD_SM_Pcal9538Init(LPI2C_Type *const systemBus);
+static void BRD_SM_Pcal9538Handler(void);
+
+#endif /* SOM_REV */
 
 /*--------------------------------------------------------------------------*/
 /* Init serial devices                                                      */
@@ -229,6 +255,13 @@ int32_t BRD_SM_SerialDevicesInit(void)
             kRGPIO_InterruptLogicZero);
     }
 
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+    if (status == SM_ERR_SUCCESS)
+    {
+        status = BRD_SM_Pcal9538Init(s_i2cBases[BOARD_I2C_INSTANCE]);
+    }
+#endif /* SOM_REV */
+
     /* Return status */
     return status;
 }
@@ -239,12 +272,9 @@ int32_t BRD_SM_SerialDevicesInit(void)
 void GPIO1_0_IRQHandler(void)
 {
     uint32_t flags;
-    uint8_t status = 0, val = 0;
 
     /* Get GPIO status */
     flags = RGPIO_GetPinsInterruptFlags(GPIO1, kRGPIO_InterruptOutput0);
-    /* Clear GPIO interrupts */
-    RGPIO_ClearPinsInterruptFlags(GPIO1, kRGPIO_InterruptOutput0, flags);
 
     /* Handle PF09 interrupt */
     if ((flags & (0x1U << BOARD_PF09_GPIO1_IRQNUM)) != 0U)
@@ -256,8 +286,20 @@ void GPIO1_0_IRQHandler(void)
         }
     }
 
-    /* Handle controls interrupts */
-    BRD_SM_ControlHandler(status, val);
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+    /* Handle PCAL9538 expander interrupt */
+    if ((flags & (0x1U << BOARD_PCAL9538_GPIO1_IRQNUM)) != 0U)
+    {
+        /* Asserts low */
+        if (RGPIO_PinRead(GPIO1, BOARD_PCAL9538_GPIO1_IRQNUM) == 0U)
+        {
+             BRD_SM_Pcal9538Handler();
+        }
+    }
+#endif
+
+    /* Clear GPIO interrupts */
+    RGPIO_ClearPinsInterruptFlags(GPIO1, kRGPIO_InterruptOutput0, flags);
 
     /* Adjust dynamic IRQ priority */
     (void) DEV_SM_IrqPrioUpdate();
@@ -285,3 +327,47 @@ static void BRD_SM_Pf09Handler(void)
     }
 }
 
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+
+static int32_t BRD_SM_Pcal9538Init(LPI2C_Type *const systemBus)
+{
+    int32_t status = SM_ERR_SUCCESS;
+    pcal6408a_config_t pcal9538Config;
+
+    /* Fill in PCAL9538 dev */
+    g_pcal9538Dev.i2cBase = systemBus;
+    g_pcal9538Dev.devAddr = BOARD_PCAL9538_DEV_ADDR;
+
+    /* Init the bus expander */
+    PCAL6408A_GetDefaultConfig(&pcal9538Config);
+    pcal9538Config.inputLatch = 0xFFU;
+    if (!PCAL6408A_Init(&g_pcal9538Dev, &pcal9538Config))
+    {
+        status = SM_ERR_HARDWARE_ERROR;
+    }
+    else
+    {
+        if (!PCAL6408A_IntMaskSet(&g_pcal9538Dev, PCAL9538_INITIAL_MASK))
+        {
+            status = SM_ERR_HARDWARE_ERROR;
+        }
+    }
+
+    return status;
+}
+
+/*--------------------------------------------------------------------------*/
+/* PCAL9538 handler (port expander)                                         */
+/*--------------------------------------------------------------------------*/
+static void BRD_SM_Pcal9538Handler(void)
+{
+    uint8_t status = 0, val;
+
+    /* Read status of interrupts */
+    (void) PCAL6408A_IntStatusGet(&g_pcal9538Dev, &status);
+
+    /* Get value and Clear PCAL6408A interrupts */
+    (void) PCAL6408A_InputGet(&g_pcal9538Dev, &val);
+}
+
+#endif /* SOM_REV */

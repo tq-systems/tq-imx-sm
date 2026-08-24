@@ -54,11 +54,11 @@
 
 #include "sm.h"
 #include "dev_sm.h"
+#include "fsl_pcal6408a.h"
 #include "fsl_pf09.h"
 #include "fsl_pf53.h"
 
 /* Defines */
-
 
 /*! Number of board IRQs participating dynamic prioritization */
 #define BOARD_NUM_IRQ_PRIO_IDX                 1U
@@ -78,6 +78,13 @@ extern PF53_Type g_pf5301Dev;
 
 /*! Handle to access PF5302 */
 extern PF53_Type g_pf5302Dev;
+
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+
+/*! Handle to access GPIO Expander */
+extern PCAL6408A_Type g_pcal9538Dev;
+
+#endif /* SOM_REV */
 
 /*! Array of dynamic priority info for board IRQs */
 extern irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX];
@@ -102,4 +109,3 @@ void GPIO1_0_IRQHandler(void);
 /** @} */
 
 #endif /* BRD_SM_HANDLERS_H */
-
