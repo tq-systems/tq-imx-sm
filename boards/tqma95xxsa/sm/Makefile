@@ -37,6 +37,10 @@ BRD_SM_API_DIR = $(ROOT_DIR)/sm/brd
 BOARDS_DIR = $(ROOT_DIR)/boards
 BOARD_DIR = $(BOARDS_DIR)/$(BOARD)
 
+ifdef SOM_REV
+	FLAGS += -DSOM_REV=$(SOM_REV)
+endif
+
 INCLUDE +=  \
 	-I$(BRD_SM_API_DIR)  \
 	-I$(BOARDS_DIR)  \
