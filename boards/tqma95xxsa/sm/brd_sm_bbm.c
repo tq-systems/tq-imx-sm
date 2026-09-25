@@ -374,7 +374,7 @@ int32_t BRD_SM_BbmRtcAlarmSet(uint32_t rtcId, bool enable, uint64_t val)
 }
 
 /*--------------------------------------------------------------------------*/
-/* PCA2131 interrupt handler                                                */
+/* RX8130 interrupt handler                                                 */
 /*--------------------------------------------------------------------------*/
 void BRD_SM_BbmHandler(void)
 {

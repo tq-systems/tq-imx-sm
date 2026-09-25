@@ -3,7 +3,7 @@
 ** ###################################################################
 **
 ** Copyright 2023-2024 NXP
-** Copyright (c) 2024-2025 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
+** Copyright (c) 2024-2026 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
 **
 ** Redistribution and use in source and binary forms, with or without modification,
 ** are permitted provided that the following conditions are met:
@@ -56,9 +56,9 @@
 #include "dev_sm.h"
 #include "fsl_pf09.h"
 #include "fsl_pf53.h"
+#include "rx8130.h"
 
 /* Defines */
-
 
 /*! Number of board IRQs participating dynamic prioritization */
 #define BOARD_NUM_IRQ_PRIO_IDX                 1U
@@ -78,6 +78,13 @@ extern PF53_Type g_pf5301Dev;
 
 /*! Handle to access PF5302 */
 extern PF53_Type g_pf5302Dev;
+
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+
+/*! Handle to access RX8130 RTC */
+extern RX8130_Type g_rx8130Dev;
+
+#endif /* SOM_REV */
 
 /*! Array of dynamic priority info for board IRQs */
 extern irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX];

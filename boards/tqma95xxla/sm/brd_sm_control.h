@@ -69,7 +69,11 @@
 /** @} */
 
 /*! Number of board controls */
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+#define BRD_SM_NUM_CTRL  11UL
+#else
 #define BRD_SM_NUM_CTRL  10UL
+#endif
 
 /*! Total number of controls */
 #define SM_NUM_CTRL  (DEV_SM_NUM_CTRL + BRD_SM_NUM_CTRL)
@@ -88,6 +92,9 @@
 #define BRD_SM_CTRL_M2KB_WOWWAN  (DEV_SM_NUM_CTRL + 7U)  /*!< PCA9538-7 */
 #define BRD_SM_CTRL_TEST         (DEV_SM_NUM_CTRL + 8U)  /*!< Test */
 #define BRD_SM_CTRL_TEST_A       (DEV_SM_NUM_CTRL + 9U)  /*!< Test action */
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+#define BRD_SM_CTRL_RX8130       (DEV_SM_NUM_CTRL + 10U) /*!< RX8130 RTC raw access */
+#endif
 /** @} */
 
 /* Types */

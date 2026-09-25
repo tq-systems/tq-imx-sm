@@ -3,7 +3,7 @@
 ** ###################################################################
 **
 ** Copyright 2023-2024 NXP
-** Copyright (c) 2024-2025 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
+** Copyright (c) 2024-2026 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
 **
 ** Redistribution and use in source and binary forms, with or without modification,
 ** are permitted provided that the following conditions are met:
@@ -56,6 +56,11 @@
 #include "brd_sm_control.h"
 #include "brd_sm_sensor.h"
 #include "brd_sm_voltage.h"
+
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+#include "brd_sm_bbm.h"
+#endif /* SOM_REV */
+
 #include "board.h"
 #include "brd_sm_api.h"
 
