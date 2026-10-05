@@ -103,4 +103,3 @@ int32_t BRD_SM_SystemReset(void);
 /** @} */
 
 #endif /* BRD_SM_H */
-

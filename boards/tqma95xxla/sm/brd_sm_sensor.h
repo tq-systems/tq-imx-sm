@@ -3,7 +3,7 @@
 ** ###################################################################
 **
 ** Copyright 2023 NXP
-** Copyright (c) 2024-2025 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
+** Copyright (c) 2024-2026 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
 **
 ** Redistribution and use in source and binary forms, with or without modification,
 ** are permitted provided that the following conditions are met:
@@ -216,4 +216,3 @@ void BRD_SM_SensorHandler(void);
 #endif /* BRD_SM_SENSOR_H */
 
 /** @} */
-

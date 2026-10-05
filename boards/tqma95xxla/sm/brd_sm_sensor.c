@@ -443,4 +443,3 @@ void BRD_SM_SensorHandler(void)
     /* Send sensor event */
     LMM_SensorEvent(BRD_SM_SENSOR_TEMP_PF09, 0U, 1U);
 }
-
