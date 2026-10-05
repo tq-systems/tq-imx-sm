@@ -58,6 +58,7 @@
 #include "fsl_pf09.h"
 #include "fsl_pf53.h"
 #include "rx8130.h"
+#include "tmp1075.h"
 
 /* Defines */
 
@@ -87,6 +88,9 @@ extern PCAL6408A_Type g_pcal9538Dev;
 
 /*! Handle to access RX8130 RTC */
 extern RX8130_Type g_rx8130Dev;
+
+/*! Handle to access TMP1075 */
+extern TMP1075_Type g_tmp1075Dev;
 
 #endif /* SOM_REV */
 

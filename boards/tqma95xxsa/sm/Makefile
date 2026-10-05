@@ -58,7 +58,8 @@ INCLUDE +=  \
 	-I$(COMPONENTS_DIR)/pcal6408a  \
 	-I$(COMPONENTS_DIR)/pf09  \
 	-I$(COMPONENTS_DIR)/pf53  \
-	-I$(COMPONENTS_DIR)/rx8130
+	-I$(COMPONENTS_DIR)/rx8130 \
+	-I$(COMPONENTS_DIR)/tmp1075
 
 VPATH +=  \
 	$(BRD_SM_API_DIR)  \
@@ -69,7 +70,8 @@ VPATH +=  \
 	$(COMPONENTS_DIR)/pcal6408a  \
 	$(COMPONENTS_DIR)/pf09  \
 	$(COMPONENTS_DIR)/pf53  \
-	$(COMPONENTS_DIR)/rx8130
+	$(COMPONENTS_DIR)/rx8130 \
+	$(COMPONENTS_DIR)/tmp1075
 
 OBJS += \
 	$(OUT)/board.o  \
@@ -82,4 +84,5 @@ OBJS += \
 	$(OUT)/fsl_pcal6408a.o  \
 	$(OUT)/fsl_pf09.o  \
 	$(OUT)/fsl_pf53.o  \
-	$(OUT)/rx8130.o
+	$(OUT)/rx8130.o \
+	$(OUT)/tmp1075.o

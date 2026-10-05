@@ -57,6 +57,8 @@
 
 /* RTC Address */
 #define BOARD_RX8130_DEV_ADDR       0x32U
+/* Temp Sensor TQMa95xxSA */
+#define BOARD_TMP1075_DEV_ADDR      0x4AU
 /* GPIO Expander Address */
 #define BOARD_PCAL9538_DEV_ADDR     0x73U
 /*! Initial port expander interrupt mask */
@@ -86,6 +88,8 @@ PF53_Type g_pf5302Dev;
 PCAL6408A_Type g_pcal9538Dev;
 /* RTC RX8130 TQMa95xxSA */
 RX8130_Type g_rx8130Dev;
+/* Temp Sensor TQMa95xxSA */
+TMP1075_Type g_tmp1075Dev;
 
 #endif /* SOM_REV */
 
@@ -112,6 +116,7 @@ static int32_t BRD_SM_Pcal9538Init(LPI2C_Type *const systemBus);
 static void BRD_SM_Pcal9538Handler(void);
 
 static int32_t BRD_SM_Rx8130Init(LPI2C_Type *const systemBus);
+static int32_t BRD_SM_Tmp1075Init(LPI2C_Type *const systemBus);
 
 #endif /* SOM_REV */
 
@@ -264,6 +269,10 @@ int32_t BRD_SM_SerialDevicesInit(void)
 #if (defined(SOM_REV) && (SOM_REV >= 200))
     if (status == SM_ERR_SUCCESS)
     {
+        status = BRD_SM_Tmp1075Init(s_i2cBases[BOARD_I2C_INSTANCE]);
+    }
+    if (status == SM_ERR_SUCCESS)
+    {
         status = BRD_SM_Rx8130Init(s_i2cBases[BOARD_I2C_INSTANCE]);
     }
 
@@ -396,6 +405,30 @@ static void BRD_SM_Pcal9538Handler(void)
 
     /* Get value and Clear PCAL6408A interrupts */
     (void) PCAL6408A_InputGet(&g_pcal9538Dev, &val);
+}
+
+static int32_t BRD_SM_Tmp1075Init(LPI2C_Type *const systemBus)
+{
+    uint32_t status = SM_ERR_SUCCESS;
+    tmp1075_config_t tmp1075Config;
+
+    /* Fill in PCAL9538 handle */
+    g_tmp1075Dev.i2cBase = systemBus;
+    g_tmp1075Dev.devAddr = BOARD_TMP1075_DEV_ADDR;
+
+    /* Init the sensor */
+    TMP1075_GetDefaultConfig(&tmp1075Config);
+    /* TODO: initial guess, check when trip points are tested */
+    tmp1075Config.hiLimit = 85 * 1000;
+    tmp1075Config.loLimit = 80 * 1000;
+
+    /* Initialize TMP1075 sensor */
+    if (kStatus_Success != TMP1075_Init(&g_tmp1075Dev, &tmp1075Config))
+    {
+        status = SM_ERR_HARDWARE_ERROR;
+    }
+
+    return status;
 }
 
 #endif /* SOM_REV */
