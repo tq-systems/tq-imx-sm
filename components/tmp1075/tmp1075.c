@@ -85,7 +85,7 @@ static uint16_t millic_to_reg(int32_t temp);
 /*--------------------------------------------------------------------------*/
 /* Initializes a TMP1075 device                                             */
 /*--------------------------------------------------------------------------*/
-status_t TMP1075_Init(const TMP1075_Type *dev,     const tmp1075_config_t *config)
+status_t TMP1075_Init(const TMP1075_Type *dev, const tmp1075_config_t *config)
 {
     tmp1075_config_t defConfig;
     uint16_t data;

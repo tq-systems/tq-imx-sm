@@ -1,0 +1,19 @@
+
+/*!
+ * @addtogroup components
+ * @{
+ */
+
+/*!
+@defgroup se97b SE97B Driver
+@brief Component driver for SE97B I2C bus temperature sensor
+@details Component driver for SE97B I2C bus temperature sensor
+
+This sensor supports temperature sensing with the following capabilities:
+- 12 Bit resolution, MSB aligned
+- High / Low limits
+- configuration / interrupt management
+*/
+
+/** @} */
+
