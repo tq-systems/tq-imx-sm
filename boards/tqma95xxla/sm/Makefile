@@ -57,7 +57,8 @@ INCLUDE +=  \
 	-I$(COMPONENTS_DIR)/clk_time  \
 	-I$(COMPONENTS_DIR)/pf09  \
 	-I$(COMPONENTS_DIR)/pf53  \
-	-I$(COMPONENTS_DIR)/rx8130
+	-I$(COMPONENTS_DIR)/rx8130 \
+	-I$(COMPONENTS_DIR)/se97b
 
 VPATH +=  \
 	$(BRD_SM_API_DIR)  \
@@ -67,7 +68,8 @@ VPATH +=  \
 	$(COMPONENTS_DIR)/clk_time  \
 	$(COMPONENTS_DIR)/pf09  \
 	$(COMPONENTS_DIR)/pf53  \
-	$(COMPONENTS_DIR)/rx8130
+	$(COMPONENTS_DIR)/rx8130 \
+	$(COMPONENTS_DIR)/se97b
 
 OBJS += \
 	$(OUT)/board.o  \
@@ -79,4 +81,5 @@ OBJS += \
 	$(OUT)/clk_time.o  \
 	$(OUT)/fsl_pf09.o  \
 	$(OUT)/fsl_pf53.o  \
-	$(OUT)/rx8130.o
+	$(OUT)/rx8130.o \
+	$(OUT)/se97b.o

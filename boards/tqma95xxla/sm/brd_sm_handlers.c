@@ -55,6 +55,8 @@
 
 #if (defined(SOM_REV) && (SOM_REV >= 200))
 
+/* Temp Sensor TQMa95xxLA */
+#define BOARD_SE97B_DEV_ADDR        0x1BU
 /* RTC Address */
 #define BOARD_RX8130_DEV_ADDR       0x32U
 
@@ -79,6 +81,8 @@ PF53_Type g_pf5302Dev;
 
 /* RTC RX8130 TQMa95xxSA */
 RX8130_Type g_rx8130Dev;
+/* Temp Sensor TQMa95xxLA */
+SE97B_Type g_se97bDev;
 
 #endif /* SOM_REV */
 
@@ -102,6 +106,7 @@ static void BRD_SM_Pf09Handler(void);
 #if (defined(SOM_REV) && (SOM_REV >= 200))
 
 static int32_t BRD_SM_Rx8130Init(LPI2C_Type *const systemBus);
+static int32_t BRD_SM_Se97bInit(LPI2C_Type *const systemBus);
 
 #endif /* SOM_REV */
 
@@ -264,6 +269,11 @@ int32_t BRD_SM_SerialDevicesInit(void)
     {
         status = BRD_SM_Rx8130Init(s_i2cBases[BOARD_I2C_INSTANCE]);
     }
+
+    if (status == SM_ERR_SUCCESS)
+    {
+        status = BRD_SM_Se97bInit(s_i2cBases[BOARD_I2C_INSTANCE]);
+    }
 #endif /* SOM_REV */
 
     /* Return status */
@@ -347,6 +357,30 @@ static int32_t BRD_SM_Rx8130Init(LPI2C_Type *const systemBus)
 
     /* Initialize RX8130 RTC */
     if (!RX8130_Init(&g_rx8130Dev))
+    {
+        status = SM_ERR_HARDWARE_ERROR;
+    }
+
+    return status;
+}
+
+static int32_t BRD_SM_Se97bInit(LPI2C_Type *const systemBus)
+{
+    uint32_t status = SM_ERR_SUCCESS;
+    se97b_config_t se97bConfig;
+
+    g_se97bDev.i2cBase = systemBus;
+    g_se97bDev.devAddr = BOARD_SE97B_DEV_ADDR;
+
+    /* Init the bus expander */
+    SE97B_GetDefaultConfig(&se97bConfig);
+    /* TODO: initial guess, check when trip points are tested */
+    se97bConfig.loLimit = 50 * 1000;
+    se97bConfig.hiLimit = 85 * 1000;
+    se97bConfig.critical = 105 * 1000;
+
+    /* Initialize SE97B sensor */
+    if (kStatus_Success != SE97B_Init(&g_se97bDev, &se97bConfig))
     {
         status = SM_ERR_HARDWARE_ERROR;
     }

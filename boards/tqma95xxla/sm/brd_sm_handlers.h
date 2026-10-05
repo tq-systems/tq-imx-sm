@@ -57,6 +57,7 @@
 #include "fsl_pf09.h"
 #include "fsl_pf53.h"
 #include "rx8130.h"
+#include "se97b.h"
 
 /* Defines */
 
@@ -83,6 +84,8 @@ extern PF53_Type g_pf5302Dev;
 
 /*! Handle to access RX8130 RTC */
 extern RX8130_Type g_rx8130Dev;
+/*! Handle to access SE97B temp sensor */
+extern SE97B_Type g_se97bDev;
 
 #endif /* SOM_REV */
 
@@ -109,4 +112,3 @@ void GPIO1_0_IRQHandler(void);
 /** @} */
 
 #endif /* BRD_SM_HANDLERS_H */
-

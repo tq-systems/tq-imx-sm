@@ -664,4 +664,3 @@ static int32_t BRD_SM_InitComplete(uint32_t mSel)
 
     return SM_ERR_SUCCESS;
 }
-
