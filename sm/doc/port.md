@@ -332,6 +332,34 @@ It does declare redefinition macros to redirect DEV_SM_SystemReset(), DEV_SM_Sys
 DEV_SM_SystemShutdown() to functions that just print a message and loop forever. This is to aid in bring-up
 and debug and **should not be copied to a real board port**.
 
+TQ Systems TQMa95xxLA  {#PORT_TQMA95XXLA}
+---------------------
+
+This port supports TQMa95xxLA SoM on MBa95xxLA starter kit mainboard. The SoM features LPDDR5, e-MMC,
+and the following optionally assembled features:
+
+* IMU
+* EEPROM
+* RTC
+* Secure Element
+* SPI-NOR
+
+The board design allocates following IP as interfaces to be managed exclusively by SM running on CM33:
+
+* GPIO1
+* LPI2C1
+* LPUART2
+
+Connected to LPI2C1 are a PF09 PMIC, 2x PF53 PMICs. The interrupts from the PMIC
+are routed to the CM33. LPUART2 is connected to USB-Serial Converter and is
+available via USB UART on X26 on MBa95xxCA.
+
+The port makes use of the following additional drivers:
+
+* [PF09](@ref pf09)
+* [PF53](@ref pf53)
+* [RGPIO](@ref rgpio)
+
 TQ Systems TQMa95xxSA  {#PORT_TQMA95XXSA}
 ---------------------
 
