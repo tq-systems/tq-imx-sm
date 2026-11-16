@@ -1,0 +1,14 @@
+
+/*!
+ * @addtogroup components
+ * @{
+ */
+
+/*!
+@defgroup rx8130 RX8130 Driver
+@brief Component driver for a RX8130 RTC
+@details Component driver for a RX8130 RTC.
+*/
+
+/** @} */
+

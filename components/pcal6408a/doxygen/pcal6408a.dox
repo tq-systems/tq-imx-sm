@@ -5,9 +5,9 @@
  */
 
 /*!
-@defgroup pcal6408a PCAL6408A Driver
-@brief Component driver for a PCAL6408A I2C bus expander
-@details Component driver for a PCAL6408A I2C bus expander.
+@defgroup pcal6408a PCAL6408A / PCAL9538 Driver
+@brief Component driver for PCAL6408A and PCAL9538 I2C bus expander
+@details Component driver for PCAL6408A and PCAL9538 I2C bus expander
 
 This expander supports 8 GPIO pins with the following capabilities:
 - Configuration of the expander
