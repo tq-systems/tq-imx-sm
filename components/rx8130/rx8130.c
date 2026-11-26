@@ -592,7 +592,7 @@ static void RX8130_Dump(const RX8130_Type *dev)
 #if defined(DEBUG)
     /* All Time / Alarm / Status / Config regs, no nvMem and undocumented regs */
     uint8_t regs[RX8130_REG_USR0 - RX8130_FIRST_REG];
-    size_t_t i;
+    size_t i;
 
     RX8130_RtcRead(dev, RX8130_FIRST_REG, regs, sizeof(regs));
     for (i = 0; i < ARRAY_SIZE(regs); ++i)
