@@ -92,12 +92,13 @@ Compiling an SM Image
 
 To get started with the SM you need to [download](#download-from-github) the source code.
 
-To compile, see the following example to be executed from the top directory of the code base.
+To compile, the following example to be executed from the top directory of the code base
+shows how to configure and compile for a specific board configuration.
 Use the right configuration for your SoM and use case:
 
-`make config=tqma95xxsa-2gb cfg`  (optional if the associated tqma95xxsa-2gb.cfg file has been changed)
+`make config=tqm95_s02g0c000 cfg`  (optional if the associated tqm95_s02g0c000.cfg file has been changed)
 
-`make config=tqma95xxsa-2gb all`
+`make config=tqm95_s02g0c000 all`
 
 Then copy the resulting binary image file, *build/tqma95xxsa-2gb/m33_image.bin*, to the iMX95 directory of the
 [mkimage tool](https://github.com/nxp-imx/imx-mkimage). Build a boot container using mkimage, program
