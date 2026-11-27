@@ -130,13 +130,14 @@ Configuration names have a fixed length: tqm<nnn><f><mm>g[0,5]c<vvv>, where
   * 001: BSP example configuration for multicore support, for TQ-Systems GmbH starter kit
   * more as needed
 
-| name               | purpose                                            |
-| :----------------- | : -----------------------------------------------: |
-| tqm943l02g0c000    | TQMa94xxLA 2 GiB LPDDR4, only Cortex-A55 supported |
-| tqm95_l04g0c000    | TQMa95xxLA 4 GiB LPDDR5, only Cortex-A55 supported |
-| tqm95_s02g0c000    | TQMa95xxSA 2 GiB LPDDR5, only Cortex-A55 supported |
-| tqm95_s02g0c001    | TQMa95xxSA 2 GiB LPDDR5, Cortex-A + Cortex-M7      |
-| tqm95_s04g0c000    | TQMa95xxSA 4 GiB LPDDR5, only Cortex-A55 supported |
+| name               | purpose                                                      |
+| :----------------- | : ---------------------------------------------------------: |
+| tqm943l02g0c000    | TQMa94xxLA 2 GiB LPDDR4, only Cortex-A55 supported           |
+| tqm95_l04g0c000    | TQMa95xxLA 4 GiB LPDDR5, only Cortex-A55 supported           |
+| tqm95_s02g0c000    | TQMa95xxSA REV.010x, 2 GiB LPDDR5, only Cortex-A55 supported |
+| tqm95_s02g0c003    | TQMa95xxSA REV.020x, 2 GiB LPDDR5, only Cortex-A55 supported |
+| tqm95_s04g0c000    | TQMa95xxSA REV.010x, 4 GiB LPDDR5, only Cortex-A55 supported |
+| tqm95_s04g0c003    | TQMa95xxSA REV.020x, 4 GiB LPDDR5, only Cortex-A55 supported |
 
 Customers will usually need to create their own config that partitions resources between
 the AP (Cortex-A55) and Cortex-M instance(s) for their exact use case.
