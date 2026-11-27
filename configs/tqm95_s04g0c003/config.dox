@@ -39,9 +39,9 @@
 
 /*!
 
-@defgroup CONFIG_TQMA95XXSA_4GB CONFIG_TQMA95XXSA_4GB: i.MX95 TQMa95xxSA 4GiB configuration data
+@defgroup CONFIG_TQMA95XXSA_4GB CONFIG_TQMA95XXSA_4GB: i.MX95 TQMa95xxSA REV.020x 4GiB configuration data
 
-@brief Module for i.MX95 TQMa95xxSA 4GiB configuration data.
+@brief Module for i.MX95 TQMa95xxSA REV.020x 4GiB configuration data.
 
 */
 
