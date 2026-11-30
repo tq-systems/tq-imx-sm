@@ -69,7 +69,7 @@
 /** @} */
 
 /*! Number of board controls */
-#define BRD_SM_NUM_CTRL  9UL
+#define BRD_SM_NUM_CTRL  10UL
 
 /*! Total number of controls */
 #define SM_NUM_CTRL  (DEV_SM_NUM_CTRL + BRD_SM_NUM_CTRL)
@@ -86,8 +86,8 @@
 #define BRD_SM_CTRL_M2KE_PE_WAKE (DEV_SM_NUM_CTRL + 5U)  /*!< PCA9538-5 */
 #define BRD_SM_CTRL_M2KB_PE_WAKE (DEV_SM_NUM_CTRL + 6U)  /*!< PCA9538-6 */
 #define BRD_SM_CTRL_M2KB_WOWWAN  (DEV_SM_NUM_CTRL + 7U)  /*!< PCA9538-7 */
-#define BRD_SM_CTRL_TEST        (DEV_SM_NUM_CTRL + 8U)  /*!< PCA9538-7 */
-#define BRD_SM_CTRL_TEST_A      (DEV_SM_NUM_CTRL + 9U)  /*!< Test action */
+#define BRD_SM_CTRL_TEST         (DEV_SM_NUM_CTRL + 8U)  /*!< Test */
+#define BRD_SM_CTRL_TEST_A       (DEV_SM_NUM_CTRL + 9U)  /*!< Test action */
 /** @} */
 
 /* Types */
@@ -227,4 +227,3 @@ void BRD_SM_ControlHandler(uint8_t status, uint8_t val);
 #endif /* BRD_SM_CONTROL_H */
 
 /** @} */
-
