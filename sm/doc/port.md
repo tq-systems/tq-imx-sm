@@ -332,32 +332,60 @@ It does declare redefinition macros to redirect DEV_SM_SystemReset(), DEV_SM_Sys
 DEV_SM_SystemShutdown() to functions that just print a message and loop forever. This is to aid in bring-up
 and debug and **should not be copied to a real board port**.
 
+TQ Systems TQMa95xxLA  {#PORT_TQMA95XXLA}
+---------------------
+
+This port supports TQMa95xxLA SoM on MBa95xxLA starter kit mainboard. The SoM features LPDDR5, e-MMC,
+and the following optionally assembled features:
+
+* IMU
+* EEPROM
+* RTC
+* Secure Element
+* SPI-NOR
+
+The board design allocates following IP as interfaces to be managed exclusively by SM running on CM33:
+
+* GPIO1
+* LPI2C1
+* LPUART2
+
+Connected to LPI2C1 are a PF09 PMIC, 2x PF53 PMICs. The interrupts from the PMIC
+are routed to the CM33. LPUART2 is connected to USB-Serial Converter and is
+available via USB UART on X26 on MBa95xxCA.
+
+The port makes use of the following additional drivers:
+
+* [PF09](@ref pf09)
+* [PF53](@ref pf53)
+* [RGPIO](@ref rgpio)
+
 TQ Systems TQMa95xxSA  {#PORT_TQMA95XXSA}
 ---------------------
 
 This port supports TQMa95xxSA SMARC2 SoM on MB-SMARC-2. The SoM features LPDDR5, e-MMC, two GiG-E Phy
 and the following optionally assembled features:
 
-- RTC
-- SPI-NOR
-- EEPROM
-- Secure Element
-- IMU
+* IMU
+* EEPROM
+* RTC
+* Secure Element
+* SPI-NOR
 
 The board design allocates following IP as interfaces to be managed exclusively by SM running on CM33:
 
-- LPI2C2,
-- GPIO1
-- LPUART1
+* GPIO1
+* LPI2C2
+* LPUART1
 
 Connected to LPI2C2 are a PF09 PMIC, 2x PF53 PMICs. The interrupts from the PMIC goes to the CM33. LPUART1
 is connected to SMARC SER0 Pins and is available on X39 on MB-SMARC-2.
 
 The port makes use of the following additional drivers:
 
-* [RGPIO](@ref rgpio),
-* [PF09](@ref pf09),
-* [PF53](@ref pf53).
+* [PF09](@ref pf09)
+* [PF53](@ref pf53)
+* [RGPIO](@ref rgpio)
 
 In addition it adds voltage domains, a sensor, and controls. These are implemented in corresponding
 
@@ -388,21 +416,19 @@ discrete temps 110C, 125C, 140C, 155C. Temps below 110C are reported as 105C. A 
 to generate a notification. The controls can be read and can generate notifications (also generate a wake up)
 on state change.
 
-Board interrupt support is implementd in [brd_sm_handlers.h/c](@ref tqma95xxsa/sm/brd_sm_handlers.h). This
+Board interrupt support is implemented in [brd_sm_handlers.h/c](@ref tqma95xxsa/sm/brd_sm_handlers.h). This
 makes used of GPIO1 signal 14 to get an interrupt from PF09.
 
 The BRD_SM_ShutdownRecordLoad() and BRD_SM_ShutdownRecordSave() functions record information in the BBNSM
 persistent storage. They makes use of GPR0-3. Access to these should not be granted to other agents in the
 configuration files.
 
-The default configuration for this board is [tqma95xxsa](@ref CONFIG_TQMa95xxSA). It defines the following boot
+The default configuration for this board is [tqma95_s02g0c000](@ref CONFIG_TQMA95XXSA_2GB). It defines the following boot
 mode select (mSel) options which can be specified using the MSEL=\<mSel\> option with mkimage.
 
-| mSel        | Description                                                                             |
-|-------------|-----------------------------------------------------------------------------------------|
-| 0 (default) | Boot LM1 (M7) and/or LM2 (AP) if images found in container, no errors if images missing |
-| 1           | Boot LM1 (M7), error if no image in container                                           |
-| 2           | Boot nothing                                                                            |
+| mSel        | Description                                                      |
+|-------------|------------------------------------------------------------------|
+| 0 (default) | LM2 (AP) if images found in container, error if image is missing |
 
 *Attention*: Features may be incomplete or not fully tested / documented.
 
@@ -821,4 +847,3 @@ The following apply when porting to a Cortex-A (64-bit) client:
   data alignment. When enabled, it instructs the compiler to generate code that assumes strict data
   alignment and that is required when accessing the MU SRAM. It is okay to apply this option only to
   the rules for compiling the SCMI client files.
-
