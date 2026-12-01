@@ -1,0 +1,31 @@
+
+/*!
+ * @addtogroup components
+ * @{
+ */
+
+/*!
+@defgroup pcal9xxx PCAL9XXX Driver
+@brief Component driver for PCAL9xxx compatible I2C GPIO expander
+@details Component driver for PCAL9xxx GPIO expander
+
+This expander supports 8 / 16 GPIO pins with the following capabilities:
+- Configuration of the expander
+- Read of input pins
+- Write of output pins
+- Interrupt management
+
+The code is compatible with PCAL/TCAL series of 8/16 bit expanders conforming to
+this extended register layout:
+
+ * Drive strength 0			0x40 + 0 * bank_size	RW
+ * Drive strength 1			0x40 + 1 * bank_size	RW
+ * Input latch register			0x40 + 2 * bank_size	RW
+ * Pull-up/pull-down enable reg		0x40 + 3 * bank_size    RW
+ * Pull-up/pull-down select reg		0x40 + 4 * bank_size    RW
+ * Interrupt mask register		0x40 + 5 * bank_size	RW
+ * Interrupt status register		0x40 + 6 * bank_size	R
+ * Output port configuration register	0x4f (1 Byte)           RW
+*/
+
+/** @} */
