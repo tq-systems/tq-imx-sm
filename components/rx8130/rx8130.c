@@ -626,15 +626,15 @@ static uint32_t Bcd2Bin(uint8_t bcd)
 static status_t RX8130_LPI2C_Send(const RX8130_Type *dev,
     uint32_t subAddress, uint8_t *txBuff, size_t txBuffSize)
 {
-    lpi2c_master_transfer_t xfer;
-
-    xfer.flags          = 0U;
-    xfer.slaveAddress   = dev->devAddr;
-    xfer.direction      = kLPI2C_Write;
-    xfer.subaddress     = subAddress;
-    xfer.subaddressSize = 1U;
-    xfer.data           = txBuff;
-    xfer.dataSize       = txBuffSize;
+    lpi2c_master_transfer_t xfer = {
+        .flags          = kLPI2C_TransferDefaultFlag,
+        .slaveAddress   = dev->devAddr,
+        .direction      = kLPI2C_Write,
+        .subaddress     = subAddress,
+        .subaddressSize = 1U,
+        .data           = txBuff,
+        .dataSize       = txBuffSize,
+    };
 
     return LPI2C_MasterTransferBlocking(dev->i2cBase, &xfer);
 }
@@ -645,15 +645,15 @@ static status_t RX8130_LPI2C_Send(const RX8130_Type *dev,
 static status_t RX8130_LPI2C_Receive(const RX8130_Type *dev,
     uint32_t subAddress, uint8_t *rxBuff, size_t rxBuffSize)
 {
-    lpi2c_master_transfer_t xfer;
-
-    xfer.flags          = 0U;
-    xfer.slaveAddress   = dev->devAddr;
-    xfer.direction      = kLPI2C_Read;
-    xfer.subaddress     = subAddress;
-    xfer.subaddressSize = 1U;
-    xfer.data           = rxBuff;
-    xfer.dataSize       = rxBuffSize;
+    lpi2c_master_transfer_t xfer = {
+        .flags          = kLPI2C_TransferDefaultFlag,
+        .slaveAddress   = dev->devAddr,
+        .direction      = kLPI2C_Read,
+        .subaddress     = subAddress,
+        .subaddressSize = 1U,
+        .data           = rxBuff,
+        .dataSize       = rxBuffSize,
+    };
 
     return LPI2C_MasterTransferBlocking(dev->i2cBase, &xfer);
 }
