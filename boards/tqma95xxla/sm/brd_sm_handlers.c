@@ -62,6 +62,19 @@
 
 #endif /* SOM_REV */
 
+#if (defined(MB_REV) && (MB_REV >= 200))
+
+#define BOARD_PCAL9XXX_DEV_ADDR     0x77U
+
+/*! Initial port expander interrupt mask: */
+#define PCAL9XXX_INITIAL_MASK       0xFFFEU /* BUTTON_A# */
+/*! port expander direction mask: input is '1' */
+#define PCAL9XXX_DIRECTION_MASK     0xF33FU
+/*! port outport mask: all outputs logical low */
+#define PCAL9XXX_OUTPORT_MASK       0xF33FU
+
+#endif
+
 /* GPIO1 IRQ for PMIC */
 #define BOARD_PF09_GPIO1_IRQNUM     8U
 /* GPIO1 IRQ for port expander (mainboard) */
@@ -85,6 +98,13 @@ RX8130_Type g_rx8130Dev;
 SE97B_Type g_se97bDev;
 
 #endif /* SOM_REV */
+
+#if (defined(MB_REV) && (MB_REV >= 200))
+
+/* 16-Bit GPIO expander MBa95xxCA */
+PCAL9XXX_Type g_pcal9xxxDev;
+
+#endif
 
 irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX] =
 {
@@ -110,6 +130,12 @@ static int32_t BRD_SM_Se97bInit(LPI2C_Type *const systemBus);
 
 #endif /* SOM_REV */
 
+#if (defined(MB_REV) && (MB_REV >= 200))
+
+static int32_t BRD_SM_Pcal9xxxInit(LPI2C_Type *const systemBus);
+
+#endif
+
 /*--------------------------------------------------------------------------*/
 /* Init serial devices                                                      */
 /*--------------------------------------------------------------------------*/
@@ -117,8 +143,6 @@ int32_t BRD_SM_SerialDevicesInit(void)
 {
     int32_t status = SM_ERR_SUCCESS;
     LPI2C_Type *const s_i2cBases[] = LPI2C_BASE_PTRS;
-
-    /* TODO: Port Expander */
 
     if (status == SM_ERR_SUCCESS)
     {
@@ -276,6 +300,13 @@ int32_t BRD_SM_SerialDevicesInit(void)
     }
 #endif /* SOM_REV */
 
+#if (defined(MB_REV) && (MB_REV >= 200))
+    if (status == SM_ERR_SUCCESS)
+    {
+        status = BRD_SM_Pcal9xxxInit(s_i2cBases[BOARD_I2C_INSTANCE]);
+    }
+#endif /* MB_REV */
+
     /* Return status */
     return status;
 }
@@ -383,6 +414,43 @@ static int32_t BRD_SM_Se97bInit(LPI2C_Type *const systemBus)
     if (kStatus_Success != SE97B_Init(&g_se97bDev, &se97bConfig))
     {
         status = SM_ERR_HARDWARE_ERROR;
+    }
+
+    return status;
+}
+
+#endif
+
+#if (defined(MB_REV) && (MB_REV >= 200))
+
+static int32_t BRD_SM_Pcal9xxxInit(LPI2C_Type *const systemBus)
+{
+    uint32_t status = SM_ERR_SUCCESS;
+    pcal9xxx_config_t pcal9xxxConfig;
+
+    /* Fill in PCAL9539 handle */
+    g_pcal9xxxDev.i2cBase   = systemBus;
+    g_pcal9xxxDev.devAddr   = BOARD_PCAL9XXX_DEV_ADDR;
+    g_pcal9xxxDev.bankCount = 2U;
+
+    /* Init the bus expander */
+    PCAL9XXX_GetDefaultConfig(&g_pcal9xxxDev, &pcal9xxxConfig);
+    /* all outputs are initial low and not latched */
+    pcal9xxxConfig.inputLatch = PCAL9XXX_DIRECTION_MASK;
+    pcal9xxxConfig.direction  = PCAL9XXX_DIRECTION_MASK;
+    pcal9xxxConfig.outPort    = PCAL9XXX_OUTPORT_MASK;
+
+    /* Initialize GPIO expander */
+    if (kStatus_Success != PCAL9XXX_Init(&g_pcal9xxxDev, &pcal9xxxConfig))
+    {
+        status = SM_ERR_HARDWARE_ERROR;
+    }
+    else
+    {
+        if (kStatus_Success != PCAL9XXX_IntMaskSet(&g_pcal9xxxDev, PCAL9XXX_INITIAL_MASK))
+        {
+            status = SM_ERR_HARDWARE_ERROR;
+        }
     }
 
     return status;

@@ -70,7 +70,11 @@
 
 /*! Number of board controls */
 #if (defined(SOM_REV) && (SOM_REV >= 200))
+#if (defined(MB_REV) && (MB_REV >= 200))
+#define BRD_SM_NUM_CTRL  13UL
+#else
 #define BRD_SM_NUM_CTRL  11UL
+#endif
 #else
 #define BRD_SM_NUM_CTRL  10UL
 #endif
@@ -82,18 +86,22 @@
  * @name BRD_SM control domain indexes
  */
 /** @{ */
-#define BRD_SM_CTRL_BUTTON       (DEV_SM_NUM_CTRL + 0U)  /*!< PCA9538-0 */
-#define BRD_SM_CTRL_TEMPEVT      (DEV_SM_NUM_CTRL + 1U)  /*!< PCA9538-1 */
-#define BRD_SM_CTRL_GYROEVT      (DEV_SM_NUM_CTRL + 2U)  /*!< PCA9538-2 */
-#define BRD_SM_CTRL_SDIO_WAKE    (DEV_SM_NUM_CTRL + 3U)  /*!< PCA9538-3 */
-#define BRD_SM_CTRL_M2KE_BT_WAKE (DEV_SM_NUM_CTRL + 4U)  /*!< PCA9538-4 */
-#define BRD_SM_CTRL_M2KE_PE_WAKE (DEV_SM_NUM_CTRL + 5U)  /*!< PCA9538-5 */
-#define BRD_SM_CTRL_M2KB_PE_WAKE (DEV_SM_NUM_CTRL + 6U)  /*!< PCA9538-6 */
-#define BRD_SM_CTRL_M2KB_WOWWAN  (DEV_SM_NUM_CTRL + 7U)  /*!< PCA9538-7 */
+#define BRD_SM_CTRL_BUTTON       (DEV_SM_NUM_CTRL + 0U)  /*!< PCAL9539-0 */
+#define BRD_SM_CTRL_TEMPEVT      (DEV_SM_NUM_CTRL + 1U)  /*!< PCAL9539-1 */
+#define BRD_SM_CTRL_GYROEVT      (DEV_SM_NUM_CTRL + 2U)  /*!< PCAL9539-2 */
+#define BRD_SM_CTRL_SDIO_WAKE    (DEV_SM_NUM_CTRL + 3U)  /*!< PCAL9539-3 */
+#define BRD_SM_CTRL_M2KE_BT_WAKE (DEV_SM_NUM_CTRL + 4U)  /*!< PCAL9539-4 */
+#define BRD_SM_CTRL_M2KE_PE_WAKE (DEV_SM_NUM_CTRL + 5U)  /*!< PCAL9539-5 */
+#define BRD_SM_CTRL_M2KB_PE_WAKE (DEV_SM_NUM_CTRL + 6U)  /*!< PCAL9539-15 */
+#define BRD_SM_CTRL_M2KB_WOWWAN  (DEV_SM_NUM_CTRL + 7U)  /*!< PCAL9539-14 */
 #define BRD_SM_CTRL_TEST         (DEV_SM_NUM_CTRL + 8U)  /*!< Test */
 #define BRD_SM_CTRL_TEST_A       (DEV_SM_NUM_CTRL + 9U)  /*!< Test action */
 #if (defined(SOM_REV) && (SOM_REV >= 200))
 #define BRD_SM_CTRL_RX8130       (DEV_SM_NUM_CTRL + 10U) /*!< RX8130 RTC raw access */
+#endif
+#if (defined(MB_REV) && (MB_REV >= 200))
+#define BRD_SM_CTRL_USB_SEL      (DEV_SM_NUM_CTRL + 11U) /*!< PCAL9539-12 (USB boot status) */
+#define BRD_SM_CTRL_DIG_IN4      (DEV_SM_NUM_CTRL + 12U) /*!< PCAL9539-13 (DIG_IN4) */
 #endif
 /** @} */
 

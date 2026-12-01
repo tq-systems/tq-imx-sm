@@ -56,6 +56,7 @@
 #include "dev_sm.h"
 #include "fsl_pf09.h"
 #include "fsl_pf53.h"
+#include "pcal9xxx.h"
 #include "rx8130.h"
 #include "se97b.h"
 
@@ -88,6 +89,13 @@ extern RX8130_Type g_rx8130Dev;
 extern SE97B_Type g_se97bDev;
 
 #endif /* SOM_REV */
+
+#if (defined(MB_REV) && (MB_REV >= 200))
+
+/*! Handle to access GPIO expander */
+extern PCAL9XXX_Type g_pcal9xxxDev;
+
+#endif
 
 /*! Array of dynamic priority info for board IRQs */
 extern irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX];
