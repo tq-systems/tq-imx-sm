@@ -13,6 +13,7 @@ Section Contents
 ----------------
 
 - [Overall structure of the board code files](@ref PORT_FILES)
+- [Description of TQ Embedded starter kit ports](@ref PORT_TQ)
 - [Description of NXP reference ports](@ref PORT_NXP)
 - [Steps to create a new board port](@ref PORT_CREATE)
 - [Porting the client API](@ref PORT_CLIENT)
@@ -331,6 +332,9 @@ The port makes use of no additional drivers. It adds no additional voltage domai
 It does declare redefinition macros to redirect DEV_SM_SystemReset(), DEV_SM_SystemStageReset(), and
 DEV_SM_SystemShutdown() to functions that just print a message and loop forever. This is to aid in bring-up
 and debug and **should not be copied to a real board port**.
+
+TQ Embedded Reference Board Ports  {#PORT_TQ}
+=================================
 
 TQ Systems TQMa95xxLA  {#PORT_TQMA95XXLA}
 ---------------------

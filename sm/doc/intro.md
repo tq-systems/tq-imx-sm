@@ -29,8 +29,7 @@ commands and output (e.g. faults).
 Supported Platforms
 -------------------
 
-See the @ref PORT_NXP section for a list of supported platforms and devices. Customers can adapt the System
-Manager configuration and have it run on their own board, if it features a supported SoC.
+See the @ref PORT_TQ and @ref PORT_NXP sections for a list of supported platforms and devices. Customers must adapt the System Manager configuration and board source code to run on their own board.
 
 Table of Contents
 -----------------
@@ -102,4 +101,3 @@ in the Arm SCMI spec.
 | SM           | System manager, an implementation of the platform that runs on an SCP. |
 | SMT          | [Shared Memory Transport](@ref RPC_SMT). See 5.1. |
 | transport    | A mechanism to communicate messages between agents and the platform. See 2. |
-
