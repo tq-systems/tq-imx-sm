@@ -34,6 +34,7 @@ GEN_CONFIG_VER ?= 2U
 BOARD ?= tqma95xxla
 USES_FUSA ?= 1
 SOM_REV ?= 200
+MB_REV ?= 100
 
 include ./devices/MIMX95/sm/Makefile
 include ./boards/$(BOARD)/sm/Makefile
