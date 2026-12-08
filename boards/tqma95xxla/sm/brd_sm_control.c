@@ -46,9 +46,54 @@
 
 /* Local defines */
 
+/* PCAL9XXX (MBa95xxCA REV.20x) signals */
+#define PCAL9XXX_INPUT_BUTTON_A            0U
+#define PCAL9XXX_INPUT_TEMP_EVT_TQMA95     1U
+#define PCAL9XXX_INPUT_GYRO_EVT_TQMA95     2U
+#define PCAL9XXX_INPUT_M2E_SDIO_WAKE       3U
+#define PCAL9XXX_INPUT_M2E_UART_WAKE       4U
+#define PCAL9XXX_INPUT_M2E_PEWAKE          5U
+
+#define PCAL9XXX_INPUT_USB_SEL            12U
+#define PCAL9XXX_INPUT_DIG_IN4            13U
+
+#define PCAL9XXX_INPUT_M2B_WOWWAN         14U
+#define PCAL9XXX_INPUT_M2B_PEWAKE         15U
+
+#define GPIO_NUM                          16U
+#define GPIO_INVALID                      0xFFFFFFFFU
+
 /* Local types */
 
+typedef struct
+{
+    uint32_t gpioNum;
+    bool     gpioGet;
+    bool     gpioSet;
+    bool     gpioNotify;
+} board_control_map_t;
+
 /* Local variables */
+
+#if (defined(MB_REV) && (MB_REV >= 200))
+
+static const board_control_map_t controlMap[BRD_SM_NUM_CTRL] = {
+    [BRD_SM_CTRL_BUTTON - DEV_SM_NUM_CTRL]       = {PCAL9XXX_INPUT_BUTTON_A, true, false, true},
+    [BRD_SM_CTRL_TEMPEVT - DEV_SM_NUM_CTRL]      = {PCAL9XXX_INPUT_TEMP_EVT_TQMA95, true, false, true},
+    [BRD_SM_CTRL_GYROEVT - DEV_SM_NUM_CTRL]      = {PCAL9XXX_INPUT_GYRO_EVT_TQMA95, true, false, true},
+    [BRD_SM_CTRL_SDIO_WAKE - DEV_SM_NUM_CTRL]    = {PCAL9XXX_INPUT_M2E_SDIO_WAKE, true, false, true},
+    [BRD_SM_CTRL_M2KE_BT_WAKE - DEV_SM_NUM_CTRL] = {PCAL9XXX_INPUT_M2E_UART_WAKE, true, false, true},
+    [BRD_SM_CTRL_M2KE_PE_WAKE - DEV_SM_NUM_CTRL] = {PCAL9XXX_INPUT_M2E_PEWAKE, true, false, true},
+    [BRD_SM_CTRL_M2KB_PE_WAKE - DEV_SM_NUM_CTRL] = {PCAL9XXX_INPUT_M2B_PEWAKE, true, false, true},
+    [BRD_SM_CTRL_M2KB_WOWWAN - DEV_SM_NUM_CTRL]  = {PCAL9XXX_INPUT_M2B_WOWWAN, true, false, true},
+    [BRD_SM_CTRL_TEST - DEV_SM_NUM_CTRL]         = {GPIO_INVALID, true, false, false},
+    [BRD_SM_CTRL_TEST_A - DEV_SM_NUM_CTRL]       = {GPIO_INVALID, true, false, false},
+    [BRD_SM_CTRL_RX8130 - DEV_SM_NUM_CTRL]       = {GPIO_INVALID, false, false, false},
+    [BRD_SM_CTRL_USB_SEL - DEV_SM_NUM_CTRL]      = {PCAL9XXX_INPUT_USB_SEL, true, false, true},
+    [BRD_SM_CTRL_DIG_IN4 - DEV_SM_NUM_CTRL]      = {PCAL9XXX_INPUT_DIG_IN4, true, false, true},
+};
+
+#endif
 
 /*--------------------------------------------------------------------------*/
 /* Set a control value                                                      */
@@ -98,13 +143,35 @@ int32_t BRD_SM_ControlGet(uint32_t ctrlId, uint32_t *numRtn, uint32_t *rtn)
         {
             status = DEV_SM_ControlGet(ctrlId, numRtn, rtn);
         }
-        else if (ctrlId < BRD_SM_CTRL_TEST)
-        {
-            status = SM_ERR_HARDWARE_ERROR;
-        }
-        else
-        {
+        else {
+#if (defined(MB_REV) && (MB_REV >= 200))
+            uint32_t brdCtrlId = ctrlId - DEV_SM_NUM_CTRL;
+
+            if ((controlMap[brdCtrlId].gpioNum < GPIO_NUM) &&
+                 controlMap[brdCtrlId].gpioGet)
+            {
+                uint32_t data;
+
+                /* Read expander data input */
+                if (kStatus_Success == PCAL9XXX_InputGet(&g_pcal9xxxDev, &data))
+                {
+                    uint32_t shift = controlMap[brdCtrlId].gpioNum;
+
+                    *numRtn = 1U;
+                    rtn[0] = (data >> shift) & 0x1UL;
+                }
+                else
+                {
+                    status = SM_ERR_HARDWARE_ERROR;
+                }
+            }
+            else
+            {
+                status = SM_ERR_NOT_SUPPORTED;
+            }
+#else
             status = SM_ERR_NOT_SUPPORTED;
+#endif
         }
     }
     else
@@ -243,24 +310,47 @@ int32_t BRD_SM_ControlFlagsSet(uint32_t ctrlId, uint32_t flags)
 {
     int32_t status = SM_ERR_SUCCESS;
 
-    /* Check if device or board */
-    if (ctrlId < DEV_SM_NUM_CTRL)
+    /* Check to see if ctrlId is within bounds*/
+    if (ctrlId < SM_NUM_CTRL)
     {
-        status = DEV_SM_ControlFlagsSet(ctrlId, flags);
+        /* Check if device or board */
+        if (ctrlId < DEV_SM_NUM_CTRL)
+        {
+            status = DEV_SM_ControlFlagsSet(ctrlId, flags);
+        }
+        else {
+#if (defined(MB_REV) && (MB_REV >= 200))
+            uint32_t brdCtrlId = ctrlId - DEV_SM_NUM_CTRL;
+
+            if ((controlMap[brdCtrlId].gpioNum < GPIO_NUM) &&
+                 controlMap[brdCtrlId].gpioNotify)
+            {
+                uint32_t enb   = (flags != 0U) ? 0U : 1U;
+                uint32_t mask  = BIT32(controlMap[brdCtrlId].gpioNum);
+                uint32_t value = (enb) ? mask : 0U;
+
+                status = BRD_SM_BusExpMaskSet(value, mask);
+            }
+            else
+            {
+                status = SM_ERR_NOT_SUPPORTED;
+            }
+#else
+            switch (ctrlId)
+            {
+                case BRD_SM_CTRL_TEST:
+                    status = SM_ERR_NOT_SUPPORTED;
+                    break;
+                default:
+                    status = SM_ERR_NOT_FOUND;
+                    break;
+            }
+#endif
+        }
     }
     else
     {
-        /* TODO: after redesign GPIO expander handling here as needed */
-
-        switch (ctrlId)
-        {
-            case BRD_SM_CTRL_TEST:
-                status = SM_ERR_NOT_SUPPORTED;
-                break;
-            default:
-                status = SM_ERR_NOT_FOUND;
-                break;
-        }
+        status = SM_ERR_NOT_FOUND;
     }
 
     return status;
@@ -269,8 +359,17 @@ int32_t BRD_SM_ControlFlagsSet(uint32_t ctrlId, uint32_t flags)
 /*--------------------------------------------------------------------------*/
 /* Control handler                                                          */
 /*--------------------------------------------------------------------------*/
-void BRD_SM_ControlHandler(uint8_t status, uint8_t val)
+void BRD_SM_ControlHandler(uint32_t status, uint32_t value)
 {
-    /* TODO: handle wake events */
-}
+#if (defined(MB_REV) && (MB_REV >= 200))
+    for (size_t i = 0; i < ARRAY_SIZE(controlMap); ++i)
+    {
+        uint32_t gpioNum = controlMap[i].gpioNum;
 
+        if ((gpioNum < GPIO_NUM) && controlMap[i].gpioNotify && (status & BIT32(gpioNum)))
+        {
+            LMM_MiscControlEvent(i + DEV_SM_NUM_CTRL, ((value >> gpioNum) & 0x1U) + 1U);
+        }
+    }
+#endif
+}

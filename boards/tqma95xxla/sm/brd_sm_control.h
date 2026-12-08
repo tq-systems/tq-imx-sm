@@ -235,7 +235,7 @@ int32_t BRD_SM_ControlFlagsSet(uint32_t ctrlId, uint32_t flags);
  * @param[in]     status   Interrupt status
  * @param[in]     val      Signal state
  */
-void BRD_SM_ControlHandler(uint8_t status, uint8_t val);
+void BRD_SM_ControlHandler(uint32_t status, uint32_t val);
 
 /** @} */
 

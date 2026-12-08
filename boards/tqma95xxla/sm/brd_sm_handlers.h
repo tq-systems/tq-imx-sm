@@ -113,6 +113,19 @@ extern uint32_t g_pmicFaultFlags;
 int32_t BRD_SM_SerialDevicesInit(void);
 
 /*!
+ * Enable/disable bus expander interrupts.
+ *
+ * @param[in]     val      Value to write
+ * @param[in]     mask     Mask of bits to modify
+ *
+ * This function allows a caller to configure the bus expander pins used as
+ * interrupt input.
+ *
+ * @return Returns the status (::SM_ERR_SUCCESS = success).
+ */
+int32_t BRD_SM_BusExpMaskSet(uint32_t val, uint32_t mask);
+
+/*!
  * GPIO 1 interrupt 0 handler.
  */
 void GPIO1_0_IRQHandler(void);
