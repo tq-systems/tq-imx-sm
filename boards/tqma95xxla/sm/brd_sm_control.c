@@ -54,6 +54,11 @@
 #define PCAL9XXX_INPUT_M2E_UART_WAKE       4U
 #define PCAL9XXX_INPUT_M2E_PEWAKE          5U
 
+#define PCAL9XXX_OUTPUT_KEYB_SUSCLK_EN     6U
+#define PCAL9XXX_OUTPUT_KEYE_SUSCLK_EN     7U
+#define PCAL9XXX_OUTPUT_12V_EN            10U
+#define PCAL9XXX_OUTPUT_3V3A_10G_EN       11U
+
 #define PCAL9XXX_INPUT_USB_SEL            12U
 #define PCAL9XXX_INPUT_DIG_IN4            13U
 
@@ -78,19 +83,23 @@ typedef struct
 #if (defined(MB_REV) && (MB_REV >= 200))
 
 static const board_control_map_t controlMap[BRD_SM_NUM_CTRL] = {
-    [BRD_SM_CTRL_BUTTON - DEV_SM_NUM_CTRL]       = {PCAL9XXX_INPUT_BUTTON_A, true, false, true},
-    [BRD_SM_CTRL_TEMPEVT - DEV_SM_NUM_CTRL]      = {PCAL9XXX_INPUT_TEMP_EVT_TQMA95, true, false, true},
-    [BRD_SM_CTRL_GYROEVT - DEV_SM_NUM_CTRL]      = {PCAL9XXX_INPUT_GYRO_EVT_TQMA95, true, false, true},
-    [BRD_SM_CTRL_SDIO_WAKE - DEV_SM_NUM_CTRL]    = {PCAL9XXX_INPUT_M2E_SDIO_WAKE, true, false, true},
-    [BRD_SM_CTRL_M2KE_BT_WAKE - DEV_SM_NUM_CTRL] = {PCAL9XXX_INPUT_M2E_UART_WAKE, true, false, true},
-    [BRD_SM_CTRL_M2KE_PE_WAKE - DEV_SM_NUM_CTRL] = {PCAL9XXX_INPUT_M2E_PEWAKE, true, false, true},
-    [BRD_SM_CTRL_M2KB_PE_WAKE - DEV_SM_NUM_CTRL] = {PCAL9XXX_INPUT_M2B_PEWAKE, true, false, true},
-    [BRD_SM_CTRL_M2KB_WOWWAN - DEV_SM_NUM_CTRL]  = {PCAL9XXX_INPUT_M2B_WOWWAN, true, false, true},
-    [BRD_SM_CTRL_TEST - DEV_SM_NUM_CTRL]         = {GPIO_INVALID, true, false, false},
-    [BRD_SM_CTRL_TEST_A - DEV_SM_NUM_CTRL]       = {GPIO_INVALID, true, false, false},
-    [BRD_SM_CTRL_RX8130 - DEV_SM_NUM_CTRL]       = {GPIO_INVALID, false, false, false},
-    [BRD_SM_CTRL_USB_SEL - DEV_SM_NUM_CTRL]      = {PCAL9XXX_INPUT_USB_SEL, true, false, true},
-    [BRD_SM_CTRL_DIG_IN4 - DEV_SM_NUM_CTRL]      = {PCAL9XXX_INPUT_DIG_IN4, true, false, true},
+    [BRD_SM_CTRL_BUTTON - DEV_SM_NUM_CTRL]         = {PCAL9XXX_INPUT_BUTTON_A, true, false, true},
+    [BRD_SM_CTRL_TEMPEVT - DEV_SM_NUM_CTRL]        = {PCAL9XXX_INPUT_TEMP_EVT_TQMA95, true, false, true},
+    [BRD_SM_CTRL_GYROEVT - DEV_SM_NUM_CTRL]        = {PCAL9XXX_INPUT_GYRO_EVT_TQMA95, true, false, true},
+    [BRD_SM_CTRL_SDIO_WAKE - DEV_SM_NUM_CTRL]      = {PCAL9XXX_INPUT_M2E_SDIO_WAKE, true, false, true},
+    [BRD_SM_CTRL_M2KE_BT_WAKE - DEV_SM_NUM_CTRL]   = {PCAL9XXX_INPUT_M2E_UART_WAKE, true, false, true},
+    [BRD_SM_CTRL_M2KE_PE_WAKE - DEV_SM_NUM_CTRL]   = {PCAL9XXX_INPUT_M2E_PEWAKE, true, false, true},
+    [BRD_SM_CTRL_M2KB_PE_WAKE - DEV_SM_NUM_CTRL]   = {PCAL9XXX_INPUT_M2B_PEWAKE, true, false, true},
+    [BRD_SM_CTRL_M2KB_WOWWAN - DEV_SM_NUM_CTRL]    = {PCAL9XXX_INPUT_M2B_WOWWAN, true, false, true},
+    [BRD_SM_CTRL_TEST - DEV_SM_NUM_CTRL]           = {GPIO_INVALID, true, false, false},
+    [BRD_SM_CTRL_TEST_A - DEV_SM_NUM_CTRL]         = {GPIO_INVALID, true, false, false},
+    [BRD_SM_CTRL_RX8130 - DEV_SM_NUM_CTRL]         = {GPIO_INVALID, false, false, false},
+    [BRD_SM_CTRL_USB_SEL - DEV_SM_NUM_CTRL]        = {PCAL9XXX_INPUT_USB_SEL, true, false, true},
+    [BRD_SM_CTRL_DIG_IN4 - DEV_SM_NUM_CTRL]        = {PCAL9XXX_INPUT_DIG_IN4, true, false, true},
+    [BRD_SM_CTRL_KEYB_SUSCLK_EN - DEV_SM_NUM_CTRL] = {PCAL9XXX_OUTPUT_KEYB_SUSCLK_EN, true, true, false},
+    [BRD_SM_CTRL_KEYE_SUSCLK_EN - DEV_SM_NUM_CTRL] = {PCAL9XXX_OUTPUT_KEYE_SUSCLK_EN, true, true, false},
+    [BRD_SM_CTRL_3V3A_10G_EN - DEV_SM_NUM_CTRL]    = {PCAL9XXX_OUTPUT_3V3A_10G_EN, true, true, false},
+    [BRD_SM_CTRL_12V_EN - DEV_SM_NUM_CTRL]         = {PCAL9XXX_OUTPUT_12V_EN, true, true, false},
 };
 
 #endif
@@ -113,7 +122,24 @@ int32_t BRD_SM_ControlSet(uint32_t ctrlId, uint32_t numVal,
         }
         else
         {
+#if (defined(MB_REV) && (MB_REV >= 200))
+            uint32_t brdCtrlId = ctrlId - DEV_SM_NUM_CTRL;
+
+            if ((controlMap[brdCtrlId].gpioNum < GPIO_NUM) &&
+                 controlMap[brdCtrlId].gpioSet && (numVal == 1U))
+            {
+                uint32_t mask  = BIT32(controlMap[brdCtrlId].gpioNum);
+                uint32_t value = (val) ? mask : 0U;
+
+                status = BRD_SM_BusExpOutputSet(value, mask);
+            }
+            else
+            {
+                status = SM_ERR_NOT_SUPPORTED;
+            }
+#else
             status = SM_ERR_NOT_SUPPORTED;
+#endif
         }
     }
     else

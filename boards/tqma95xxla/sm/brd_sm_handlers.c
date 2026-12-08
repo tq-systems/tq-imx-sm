@@ -487,4 +487,28 @@ int32_t BRD_SM_BusExpMaskSet(uint32_t val, uint32_t mask)
     return status;
 }
 
+int32_t BRD_SM_BusExpOutputSet(uint32_t val, uint32_t mask)
+{
+    static uint32_t cachedOutput = PCAL9XXX_OUTPORT_MASK;
+
+    uint32_t newOutput = cachedOutput | (mask & val);
+    int32_t status = SM_ERR_SUCCESS;
+
+    /* Mask changed? */
+    if (cachedOutput != newOutput)
+    {
+        if (kStatus_Success == PCAL9XXX_OutputSet(&g_pcal9xxxDev, newOutput))
+        {
+            cachedOutput = newOutput;
+        }
+        else
+        {
+            status = SM_ERR_HARDWARE_ERROR;
+        }
+    }
+
+    /* Return status */
+    return status;
+}
+
 #endif /* SOM_REV */
