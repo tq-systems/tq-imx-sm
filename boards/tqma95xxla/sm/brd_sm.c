@@ -40,6 +40,7 @@
 
 /* Includes */
 
+#include "brd_sm_control.h"
 #include "sm.h"
 #include "brd_sm.h"
 #include "dev_sm.h"
@@ -658,9 +659,26 @@ int32_t BRD_SM_SupplyLevelGet(uint32_t domain, int32_t *microVolt)
 /*--------------------------------------------------------------------------*/
 static int32_t BRD_SM_InitComplete(uint32_t mSel)
 {
-    /* Safe to call DEV_SM functions to init hardware. For example, to
-       enabled a power domain, configure a clock SSC, clock rate, or pin.
-       Not safe to call LMM functions! */
+    /*
+     * Safe to call DEV_SM functions to init hardware. For example, to
+     * enabled a power domain, configure a clock SSC, clock rate, or pin.
+     * Not safe to call LMM functions!
+     */
+#if (defined(MB_REV) && (MB_REV >= 200))
+    uint32_t val[1];
+
+    /*
+     * Workaround:
+     * Set GPIO expander based output controls to enabled as log as we have no
+     * working driver implementation for SCMI Misc / NXP vendor protocol for
+     * Linux regulator / gpio / interrupt subsystems.
+     */
+    val[0] = 1;
+    BRD_SM_ControlSet(BRD_SM_CTRL_3V3A_10G_EN, ARRAY_SIZE(val), val);
+    BRD_SM_ControlSet(BRD_SM_CTRL_12V_EN, ARRAY_SIZE(val), val);
+    BRD_SM_ControlSet(BRD_SM_CTRL_KEYE_SUSCLK_EN, ARRAY_SIZE(val), val);
+    BRD_SM_ControlSet(BRD_SM_CTRL_KEYB_SUSCLK_EN, ARRAY_SIZE(val), val);
+#endif
 
     return SM_ERR_SUCCESS;
 }
