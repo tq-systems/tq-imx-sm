@@ -12,6 +12,14 @@ Releases are named with the following scheme:
 
 ## [Unreleased]
 
+### Added
+
+* driver for I2C RTC RX8130
+* driver for I2C temperature sensor TMP1075
+* driver for I2C temperature sensor SE97B (JC42 compatible)
+
+## BSP release 6.0.0.0 (TQ.ARM.BSP.6.0.0.0)
+
 ### Changed
 
 * CI: use new container with updated toolchain.

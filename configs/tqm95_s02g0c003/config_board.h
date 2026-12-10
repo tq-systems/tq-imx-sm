@@ -34,18 +34,18 @@
 
 /*==========================================================================*/
 /*!
- * @addtogroup CONFIG_TQMA95XXSA_2GB-M7
+ * @addtogroup CONFIG_TQMA95XXSA_2GB
  * @{
  *
  * @file
  * @brief
  *
- * Header file containing configuration info for the device abstraction.
+ * Header file containing configuration info for the board abstraction.
  */
 /*==========================================================================*/
 
-#ifndef CONFIG_DEV_H
-#define CONFIG_DEV_H
+#ifndef CONFIG_BOARD_H
+#define CONFIG_BOARD_H
 
 /* Includes */
 
@@ -53,13 +53,17 @@
 
 /* Defines */
 
-/*! Config for device */
-#define SM_DEV_CONFIG_DATA \
-    { \
-        .cpuSemaAddr[DEV_SM_CPU_A55P] = 0x442313F8U, \
-    }
+/*! Config for UART instance */
+#define BOARD_DEBUG_UART_INSTANCE    1U
+/*! Config for UART baudrate */
+#define BOARD_DEBUG_UART_BAUDRATE    115200U
 
-#endif /* CONFIG_DEV_H */
+/*! Config for PMIC I2C instance */
+#define BOARD_I2C_INSTANCE           2U
+/*! Config for PMIC I2C baudrate */
+#define BOARD_I2C_BAUDRATE           400000U
+
+#endif /* CONFIG_BOARD_H */
 
 /** @} */
 

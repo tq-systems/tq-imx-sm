@@ -34,7 +34,7 @@
 
 /*==========================================================================*/
 /*!
- * @addtogroup CONFIG_TQMA95XXSA_2GB-M7
+ * @addtogroup CONFIG_TQMA95XXSA_2GB
  * @{
  *
  * @file
@@ -122,7 +122,7 @@
 #define SM_LM_NUM_SEENV  1U
 
 /*! Config name */
-#define SM_LM_CFG_NAME  "tqm95_s02g0c001"
+#define SM_LM_CFG_NAME  "tqm95_s02g0c003"
 
 /*! Default LM for monitor */
 #define SM_LM_DEFAULT  2U

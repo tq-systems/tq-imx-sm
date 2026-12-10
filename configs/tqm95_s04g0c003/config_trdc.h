@@ -34,7 +34,7 @@
 
 /*==========================================================================*/
 /*!
- * @addtogroup CONFIG_TQMA95XXSA_2GB-M7
+ * @addtogroup CONFIG_TQMA95XXSA_4GB
  * @{
  *
  * @file
@@ -956,7 +956,7 @@
         SM_CFG_W1(0x0001a028U), 0x7777U, \
         SM_CFG_W1(0x0001a02cU), 0x7700U, \
         SM_CFG_W1(0x0001a040U), 0x08000000U, \
-        SM_CFG_W1(0x0001a044U), 0x0FFFFC11U, \
+        SM_CFG_W1(0x0001a044U), 0x17FFFC11U, \
         SM_CFG_Z1(0x0001a04cU), \
         SM_CFG_Z1(0x0001a054U), \
         SM_CFG_Z1(0x0001a05cU), \
@@ -969,7 +969,7 @@
         SM_CFG_W1(0x0001a348U), 0x08A00003U, \
         SM_CFG_W1(0x0001a34cU), 0x08DFFC01U, \
         SM_CFG_W1(0x0001a350U), 0x08E00002U, \
-        SM_CFG_W1(0x0001a354U), 0x0FFFFC11U, \
+        SM_CFG_W1(0x0001a354U), 0x17FFFC11U, \
         SM_CFG_Z1(0x0001a35cU), \
         SM_CFG_Z1(0x0001a364U), \
         SM_CFG_Z1(0x0001a36cU), \
@@ -1003,7 +1003,7 @@
         SM_CFG_W1(0x0001a950U), 0x08A00000U, \
         SM_CFG_W1(0x0001a954U), 0x08DFFC11U, \
         SM_CFG_W1(0x0001a958U), 0x08E00000U, \
-        SM_CFG_W1(0x0001a95cU), 0x0FFFFC11U, \
+        SM_CFG_W1(0x0001a95cU), 0x17FFFC11U, \
         SM_CFG_Z1(0x0001a964U), \
         SM_CFG_Z1(0x0001a96cU), \
         SM_CFG_Z1(0x0001a974U), \
@@ -1021,7 +1021,7 @@
         SM_CFG_W1(0x0001ac48U), 0x08B00000U, \
         SM_CFG_W1(0x0001ac4cU), 0x08BFFC11U, \
         SM_CFG_W1(0x0001ac50U), 0x08C00001U, \
-        SM_CFG_W1(0x0001ac54U), 0x0FFFFC11U, \
+        SM_CFG_W1(0x0001ac54U), 0x17FFFC11U, \
         SM_CFG_Z1(0x0001ac5cU), \
         SM_CFG_Z1(0x00010020U), \
         SM_CFG_Z1(0x00012020U), \
@@ -1179,7 +1179,7 @@
         SM_CFG_W1(0x00010660U), 0x00909099U, \
         SM_CFG_W1(0x00010664U), 0x99090990U, \
         SM_CFG_W1(0x00010668U), 0x09999999U, \
-        SM_CFG_W1(0x0001066cU), 0x09999909U, \
+        SM_CFG_W1(0x0001066cU), 0x09999999U, \
         SM_CFG_W1(0x00010670U), 0x99900009U, \
         SM_CFG_W1(0x00010674U), 0x99999999U, \
         SM_CFG_W1(0x00010678U), 0x00009999U, \
@@ -1188,7 +1188,6 @@
         SM_CFG_W1(0x000107a8U), 0x00000009U, \
         SM_CFG_W1(0x00010860U), 0x00090000U, \
         SM_CFG_W1(0x00010864U), 0x00909009U, \
-        SM_CFG_W1(0x0001086cU), 0x00000090U, \
         SM_CFG_W1(0x00010878U), 0x00090000U, \
         SM_CFG_Z1(0x00010a60U), \
         SM_CFG_Z1(0x00010c60U), \

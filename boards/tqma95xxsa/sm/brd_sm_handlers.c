@@ -3,7 +3,7 @@
 ** ###################################################################
 **
 ** Copyright 2023-2025 NXP
-** Copyright (c) 2024-2025 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
+** Copyright (c) 2024-2026 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
 **
 ** Redistribution and use in source and binary forms, with or without modification,
 ** are permitted provided that the following conditions are met:
@@ -53,6 +53,22 @@
 #define BOARD_PF5301_DEV_ADDR       0x2AU
 #define BOARD_PF5302_DEV_ADDR       0x29U
 
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+
+/* RTC Address */
+#define BOARD_RX8130_DEV_ADDR       0x32U
+/* Temp Sensor TQMa95xxSA */
+#define BOARD_TMP1075_DEV_ADDR      0x4AU
+/* GPIO Expander Address */
+#define BOARD_PCAL9538_DEV_ADDR     0x73U
+/*! Initial port expander interrupt mask */
+#define PCAL9538_INITIAL_MASK                  0x80U
+/* GPIO1 IRQ for port expander */
+#define BOARD_PCAL9538_GPIO1_IRQNUM  0U
+
+#endif /* SOM_REV */
+
+
 /* GPIO1 IRQ for PMIC */
 #define BOARD_PF09_GPIO1_IRQNUM     14U
 
@@ -65,6 +81,17 @@
 PF09_Type g_pf09Dev;
 PF53_Type g_pf5301Dev;
 PF53_Type g_pf5302Dev;
+
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+
+/* GPIO Expander TQMa95xxSA */
+PCAL6408A_Type g_pcal9538Dev;
+/* RTC RX8130 TQMa95xxSA */
+RX8130_Type g_rx8130Dev;
+/* Temp Sensor TQMa95xxSA */
+TMP1075_Type g_tmp1075Dev;
+
+#endif /* SOM_REV */
 
 irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX] =
 {
@@ -82,6 +109,16 @@ uint32_t g_pmicFaultFlags = 0U;
 /* Local functions */
 
 static void BRD_SM_Pf09Handler(void);
+
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+
+static int32_t BRD_SM_Pcal9538Init(LPI2C_Type *const systemBus);
+static void BRD_SM_Pcal9538Handler(void);
+
+static int32_t BRD_SM_Rx8130Init(LPI2C_Type *const systemBus);
+static int32_t BRD_SM_Tmp1075Init(LPI2C_Type *const systemBus);
+
+#endif /* SOM_REV */
 
 /*--------------------------------------------------------------------------*/
 /* Init serial devices                                                      */
@@ -229,6 +266,22 @@ int32_t BRD_SM_SerialDevicesInit(void)
             kRGPIO_InterruptLogicZero);
     }
 
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+    if (status == SM_ERR_SUCCESS)
+    {
+        status = BRD_SM_Tmp1075Init(s_i2cBases[BOARD_I2C_INSTANCE]);
+    }
+    if (status == SM_ERR_SUCCESS)
+    {
+        status = BRD_SM_Rx8130Init(s_i2cBases[BOARD_I2C_INSTANCE]);
+    }
+
+    if (status == SM_ERR_SUCCESS)
+    {
+        status = BRD_SM_Pcal9538Init(s_i2cBases[BOARD_I2C_INSTANCE]);
+    }
+#endif /* SOM_REV */
+
     /* Return status */
     return status;
 }
@@ -239,12 +292,9 @@ int32_t BRD_SM_SerialDevicesInit(void)
 void GPIO1_0_IRQHandler(void)
 {
     uint32_t flags;
-    uint8_t status = 0, val = 0;
 
     /* Get GPIO status */
     flags = RGPIO_GetPinsInterruptFlags(GPIO1, kRGPIO_InterruptOutput0);
-    /* Clear GPIO interrupts */
-    RGPIO_ClearPinsInterruptFlags(GPIO1, kRGPIO_InterruptOutput0, flags);
 
     /* Handle PF09 interrupt */
     if ((flags & (0x1U << BOARD_PF09_GPIO1_IRQNUM)) != 0U)
@@ -256,8 +306,20 @@ void GPIO1_0_IRQHandler(void)
         }
     }
 
-    /* Handle controls interrupts */
-    BRD_SM_ControlHandler(status, val);
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+    /* Handle PCAL9538 expander interrupt */
+    if ((flags & (0x1U << BOARD_PCAL9538_GPIO1_IRQNUM)) != 0U)
+    {
+        /* Asserts low */
+        if (RGPIO_PinRead(GPIO1, BOARD_PCAL9538_GPIO1_IRQNUM) == 0U)
+        {
+             BRD_SM_Pcal9538Handler();
+        }
+    }
+#endif
+
+    /* Clear GPIO interrupts */
+    RGPIO_ClearPinsInterruptFlags(GPIO1, kRGPIO_InterruptOutput0, flags);
 
     /* Adjust dynamic IRQ priority */
     (void) DEV_SM_IrqPrioUpdate();
@@ -285,3 +347,88 @@ static void BRD_SM_Pf09Handler(void)
     }
 }
 
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+
+static int32_t BRD_SM_Rx8130Init(LPI2C_Type *const systemBus)
+{
+    int32_t status = SM_ERR_SUCCESS;
+
+    /* Fill in RX8130 RTC handle */
+    g_rx8130Dev.i2cBase = systemBus;
+    g_rx8130Dev.devAddr = BOARD_RX8130_DEV_ADDR;
+
+    /* Initialize RX8130 RTC */
+    if (!RX8130_Init(&g_rx8130Dev))
+    {
+        status = SM_ERR_HARDWARE_ERROR;
+    }
+
+    return status;
+}
+
+static int32_t BRD_SM_Pcal9538Init(LPI2C_Type *const systemBus)
+{
+    int32_t status = SM_ERR_SUCCESS;
+    pcal6408a_config_t pcal9538Config;
+
+    /* Fill in PCAL9538 dev */
+    g_pcal9538Dev.i2cBase = systemBus;
+    g_pcal9538Dev.devAddr = BOARD_PCAL9538_DEV_ADDR;
+
+    /* Init the bus expander */
+    PCAL6408A_GetDefaultConfig(&pcal9538Config);
+    pcal9538Config.inputLatch = 0xFFU;
+    if (!PCAL6408A_Init(&g_pcal9538Dev, &pcal9538Config))
+    {
+        status = SM_ERR_HARDWARE_ERROR;
+    }
+    else
+    {
+        if (!PCAL6408A_IntMaskSet(&g_pcal9538Dev, PCAL9538_INITIAL_MASK))
+        {
+            status = SM_ERR_HARDWARE_ERROR;
+        }
+    }
+
+    return status;
+}
+
+/*--------------------------------------------------------------------------*/
+/* PCAL9538 handler (port expander)                                         */
+/*--------------------------------------------------------------------------*/
+static void BRD_SM_Pcal9538Handler(void)
+{
+    uint8_t status = 0, val;
+
+    /* Read status of interrupts */
+    (void) PCAL6408A_IntStatusGet(&g_pcal9538Dev, &status);
+
+    /* Get value and Clear PCAL6408A interrupts */
+    (void) PCAL6408A_InputGet(&g_pcal9538Dev, &val);
+}
+
+static int32_t BRD_SM_Tmp1075Init(LPI2C_Type *const systemBus)
+{
+    uint32_t status = SM_ERR_SUCCESS;
+    tmp1075_config_t tmp1075Config;
+
+    /* Fill in PCAL9538 handle */
+    g_tmp1075Dev.i2cBase = systemBus;
+    g_tmp1075Dev.devAddr = BOARD_TMP1075_DEV_ADDR;
+
+    /* Init the sensor */
+    TMP1075_GetDefaultConfig(&tmp1075Config);
+    /* TODO: initial guess, check when trip points are tested */
+    tmp1075Config.hiLimit = 85 * 1000;
+    tmp1075Config.loLimit = 80 * 1000;
+
+    /* Initialize TMP1075 sensor */
+    if (kStatus_Success != TMP1075_Init(&g_tmp1075Dev, &tmp1075Config))
+    {
+        status = SM_ERR_HARDWARE_ERROR;
+    }
+
+    return status;
+}
+
+#endif /* SOM_REV */
