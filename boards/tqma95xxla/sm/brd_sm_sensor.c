@@ -65,7 +65,10 @@ int32_t BRD_SM_SensorNameGet(uint32_t sensorId, string *sensorNameAddr,
     {
         "temp_pf09",
         "temp_pf53_soc",
-        "temp_pf53_arm"
+        "temp_pf53_arm",
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+        "temp_se97b"
+#endif
     };
 
     /* Get max string width */
@@ -125,6 +128,14 @@ int32_t BRD_SM_SensorDescribe(uint32_t sensorId,
             {
                 desc->numTripPoints = 1U;
             }
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+            if (sensorId == BRD_SM_SENSOR_TEMP_SE97B)
+            {
+                desc->sensorExponent = -3;
+                /* TODO: trip points will be added later */
+                desc->numTripPoints = 0;
+            }
+#endif
         }
     }
     else
@@ -181,6 +192,11 @@ int32_t BRD_SM_SensorReadingGet(uint32_t sensorId, int64_t *sensorValue,
                             rc = false;
                         }
                         break;
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+                    case BRD_SM_SENSOR_TEMP_SE97B:
+                        rc = (kStatus_Success == SE97B_TempGet(&g_se97bDev, &temp));
+                        break;
+#endif
                     default:
                         rc = PF53_TempGet(&g_pf5302Dev, &temp);
                         break;
@@ -336,15 +352,29 @@ int32_t BRD_SM_SensorEnable(uint32_t sensorId, bool enable,
                 {
                     /* Record sensor enable */
                     sensorEnb[brdSensorId] = enable;
-                }
 
-                /* Disable alarm */
-                if ((sensorId == BRD_SM_SENSOR_TEMP_PF09)
-                    && !sensorEnb[brdSensorId])
-                {
-                    if (!PF09_TempAlarmSet(&g_pf09Dev, 500))
+                    if (!sensorEnb[brdSensorId])
                     {
-                        status = SM_ERR_HARDWARE_ERROR;
+                        switch (sensorId)
+                        {
+                            /* Disable alarm for PMIC */
+                            case BRD_SM_SENSOR_TEMP_PF09:
+                                if (!PF09_TempAlarmSet(&g_pf09Dev, 500))
+                                {
+                                    status = SM_ERR_HARDWARE_ERROR;
+                                }
+                                break;
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+                            /* Disable alarm for SE97B */
+                            case BRD_SM_SENSOR_TEMP_SE97B:
+                                /* TODO */
+                                status = SM_ERR_NOT_SUPPORTED;
+                                break;
+#endif
+                            default:
+                                /* no action needed */
+                                break;
+                        }
                     }
                 }
             }
@@ -413,4 +443,3 @@ void BRD_SM_SensorHandler(void)
     /* Send sensor event */
     LMM_SensorEvent(BRD_SM_SENSOR_TEMP_PF09, 0U, 1U);
 }
-

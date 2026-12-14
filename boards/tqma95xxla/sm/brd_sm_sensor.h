@@ -3,7 +3,7 @@
 ** ###################################################################
 **
 ** Copyright 2023 NXP
-** Copyright (c) 2024-2025 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
+** Copyright (c) 2024-2026 TQ-Systems GmbH <oss@ew.tq-group.com>, D-82229 Seefeld, Germany.
 **
 ** Redistribution and use in source and binary forms, with or without modification,
 ** are permitted provided that the following conditions are met:
@@ -69,7 +69,11 @@
 /** @} */
 
 /*! Number of board sensors */
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+#define BRD_SM_NUM_SENSOR  4UL
+#else
 #define BRD_SM_NUM_SENSOR  3UL
+#endif
 
 /*! Total number of sensors */
 #define SM_NUM_SENSOR  (DEV_SM_NUM_SENSOR + BRD_SM_NUM_SENSOR)
@@ -81,8 +85,9 @@
 #define BRD_SM_SENSOR_TEMP_PF09    (DEV_SM_NUM_SENSOR + 0U)  /*!< PF09 temp sensor */
 #define BRD_SM_SENSOR_TEMP_PF5302  (DEV_SM_NUM_SENSOR + 1U)  /*!< PF5302 temp sensor */
 #define BRD_SM_SENSOR_TEMP_PF5301  (DEV_SM_NUM_SENSOR + 2U)  /*!< PF5301 temp sensor */
-
-/* TODO: Module sensor */
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+#define BRD_SM_SENSOR_TEMP_SE97B   (DEV_SM_NUM_SENSOR + 3U)  /*!< SE97B temp sensor */
+#endif
 /** @} */
 
 /* Types */
@@ -211,4 +216,3 @@ void BRD_SM_SensorHandler(void);
 #endif /* BRD_SM_SENSOR_H */
 
 /** @} */
-

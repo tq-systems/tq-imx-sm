@@ -14,6 +14,8 @@ Releases are named with the following scheme:
 
 ### Added
 
+* TQMa95xxLA REV.020x
+* TQMa95xxSA REV.020x
 * driver for I2C RTC RX8130
 * driver for I2C temperature sensor TMP1075
 * driver for I2C temperature sensor SE97B (JC42 compatible)

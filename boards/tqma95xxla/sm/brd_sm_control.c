@@ -132,6 +132,12 @@ int32_t BRD_SM_ControlExtSet(uint32_t ctrlId, uint32_t addr,
         {
             status = DEV_SM_ControlExtSet(ctrlId, addr, numVal, val);
         }
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+        else if (ctrlId == BRD_SM_CTRL_RX8130)
+        {
+            status = BRD_SM_BbmRtcWrite(addr, numVal, val);
+        }
+#endif
         else
         {
             status = SM_ERR_NOT_SUPPORTED;
@@ -162,6 +168,12 @@ int32_t BRD_SM_ControlExtGet(uint32_t ctrlId, uint32_t addr,
         {
             status = DEV_SM_ControlExtGet(ctrlId, addr, numRtn, rtn);
         }
+#if (defined(SOM_REV) && (SOM_REV >= 200))
+        else if (ctrlId == BRD_SM_CTRL_RX8130)
+        {
+            status = BRD_SM_BbmRtcRead(addr, numRtn, rtn);
+        }
+#endif
         else
         {
             status = SM_ERR_NOT_SUPPORTED;

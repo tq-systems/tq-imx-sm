@@ -13,6 +13,7 @@ Section Contents
 ----------------
 
 - [Overall structure of the board code files](@ref PORT_FILES)
+- [Description of TQ Embedded starter kit ports](@ref PORT_TQ)
 - [Description of NXP reference ports](@ref PORT_NXP)
 - [Steps to create a new board port](@ref PORT_CREATE)
 - [Porting the client API](@ref PORT_CLIENT)
@@ -332,14 +333,16 @@ It does declare redefinition macros to redirect DEV_SM_SystemReset(), DEV_SM_Sys
 DEV_SM_SystemShutdown() to functions that just print a message and loop forever. This is to aid in bring-up
 and debug and **should not be copied to a real board port**.
 
+TQ Embedded Reference Board Ports  {#PORT_TQ}
+=================================
+
 TQ Systems TQMa95xxLA  {#PORT_TQMA95XXLA}
 ---------------------
 
 This port supports TQMa95xxLA SoM on MBa95xxLA starter kit mainboard. The SoM features LPDDR5, e-MMC,
-and the following optionally assembled features:
+a JC42 compatible EEPROM / temperature sensor combo IC and the following optionally assembled features:
 
 * IMU
-* EEPROM
 * RTC
 * Secure Element
 * SPI-NOR
@@ -359,6 +362,58 @@ The port makes use of the following additional drivers:
 * [PF09](@ref pf09)
 * [PF53](@ref pf53)
 * [RGPIO](@ref rgpio)
+* [RX8130](@ref rx8130)
+* [SE97B](@ref se97b)
+
+In addition the port adds voltage domains, sensor, RTC and controls. These are implemented
+in corresponding
+
+* [brd_sm_bbm.h/c](@ref tqma95xxsa/sm/brd_sm_bbm.h),
+* [brd_sm_control.h/c](@ref tqma95xxsa/sm/brd_sm_control.h),
+* [brd_sm_sensor.h/c](@ref tqma95xxsa/sm/brd_sm_sensor.h),
+* [brd_sm_voltage.h/c](@ref tqma95xxsa/sm/brd_sm_voltage.h)
+
+files. These define redirection macros to route the LMM function calls for these type of resources
+to these files. They then append the following resources to the existing device resources:
+
+| Resource                    | Protocol | Description                      |
+|-----------------------------|----------|----------------------------------|
+| DEV_SM_VOLT_SOC             | Voltage  | i.MX95 VDD_SOC via PF53          |
+| DEV_SM_VOLT_ARM             | Voltage  | i.MX95 VDD_ARM via PF53          |
+| BRD_SM_VOLT_VDD_GPIO_3P3    | Voltage  | i.MX95 VDD_GPIO_3P3 via PF09 SW1 |
+| BRD_SM_VOLT_VDD_ANA_0P8     | Voltage  | i.MX95 VDD_ANA_0P8 via PF09 SW2  |
+| BRD_SM_VOLT_VDD_GPIO_1P8    | Voltage  | i.MX95 VDD_GPIO_1P8 via PF09 SW3 |
+| BRD_SM_VOLT_VDDQ_DDR        | Voltage  | i.MX95 VDDQ_DDR via PF09 SW4     |
+| BRD_SM_VOLT_VDD2_DDR        | Voltage  | i.MX95 VDD2_DDR via PF09 SW5     |
+| BRD_SM_VOLT_SD_CARD         | Voltage  | i.MX95 SD_CARD via PF09 LDO1     |
+| BRD_SM_VOLT_NVCC_SD2        | Voltage  | i.MX95 NVCC_SD2 via PF09 LDO2    |
+| BRD_SM_SENSOR_TEMP_PF09     | Sensor   | PF09 temp sensor                 |
+| BRD_SM_SENSOR_TEMP_PF5301   | Sensor   | PF5301 temp sensor               |
+| BRD_SM_SENSOR_TEMP_PF5302   | Sensor   | PF5302 temp sensor               |
+| BRD_SM_SENSOR_TEMP_TMPSE97B | Sensor   | SE97B via I2C                    |
+| BRD_SM_RTC_RX8130           | RTC      | RX8130 via I2C                   |
+
+Voltages can be enabled/disabled and their level can be read and written. The sensors in the PMIC
+can be read. PMIC sensor values are limited to discrete steps at 110°C, 125°C, 140°C, 155°C.
+Temperatures below 110°C are reported as 105°C.
+A trip point can be used to generate a notification. The controls can be read and can generate
+notifications (also generate a wake up) on state change.
+
+Board interrupt support is implemented in [brd_sm_handlers.h/c](@ref tqma95xxsa/sm/brd_sm_handlers.h). This
+makes use of GPIO1 signal 8 to get an interrupt from PF09.
+
+The BRD_SM_ShutdownRecordLoad() and BRD_SM_ShutdownRecordSave() functions record information in the BBNSM
+persistent storage. They make use of GPR0-3. Access to these should not be granted to other agents in the
+configuration files.
+
+Default configurations for this board are
+
+* [tqma95_s04g0c001](@ref CONFIG_TQMA95XXLA_4GB).
+
+SoM revision 010x will be supported for a transitional period with following configurations:
+
+* [tqma95_s04g0c000](@ref CONFIG_TQMA95XXLA_4GB).
+
 
 TQ Systems TQMa95xxSA  {#PORT_TQMA95XXSA}
 ---------------------
@@ -371,6 +426,7 @@ and the following optionally assembled features:
 * RTC
 * Secure Element
 * SPI-NOR
+* I2C temperature sensor
 
 The board design allocates following IP as interfaces to be managed exclusively by SM running on CM33:
 

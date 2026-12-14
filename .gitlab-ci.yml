@@ -23,6 +23,7 @@ compile:
         - mx95evk
         - tqm943l02g0c000
         - tqm95_l04g0c000
+        - tqm95_l04g0c001
         - tqm95_s02g0c000
         - tqm95_s02g0c003
         - tqm95_s04g0c000
