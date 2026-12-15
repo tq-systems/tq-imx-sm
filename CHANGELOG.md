@@ -14,7 +14,8 @@ Releases are named with the following scheme:
 
 ### Added
 
-* TQMa95xxLA REV.020x
+* TQMa95xxLA REV.020x / MBa95xxCA REV.0200
+* TQMa95xxLA REV.020x / MBa95xxCA REV.0100 (prototyping only) 
 * TQMa95xxSA REV.020x
 * driver for I2C RTC RX8130
 * driver for I2C temperature sensor TMP1075

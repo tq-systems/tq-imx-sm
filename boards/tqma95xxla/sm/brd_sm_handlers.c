@@ -62,10 +62,24 @@
 
 #endif /* SOM_REV */
 
-/* GPIO1 IRQ for PMIC */
-#define BOARD_PF09_GPIO1_IRQNUM     8U
+#if (defined(MB_REV) && (MB_REV >= 200))
+
+#define BOARD_PCAL9XXX_DEV_ADDR     0x77U
+
+/*! Initial port expander interrupt mask: */
+#define PCAL9XXX_INITIAL_MASK       0xFFFEU /* BUTTON_A# */
+/*! port expander direction mask: input is '1' */
+#define PCAL9XXX_DIRECTION_MASK     0xF33FU
+/*! port outport mask: all outputs logical low */
+#define PCAL9XXX_OUTPORT_MASK       0xF33FU
+
 /* GPIO1 IRQ for port expander (mainboard) */
 #define BOARD_EXP_GPIO1_IRQNUM     14U
+
+#endif
+
+/* GPIO1 IRQ for PMIC */
+#define BOARD_PF09_GPIO1_IRQNUM     8U
 
 /* Local types */
 
@@ -85,6 +99,13 @@ RX8130_Type g_rx8130Dev;
 SE97B_Type g_se97bDev;
 
 #endif /* SOM_REV */
+
+#if (defined(MB_REV) && (MB_REV >= 200))
+
+/* 16-Bit GPIO expander MBa95xxCA */
+PCAL9XXX_Type g_pcal9xxxDev;
+
+#endif
 
 irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX] =
 {
@@ -110,6 +131,12 @@ static int32_t BRD_SM_Se97bInit(LPI2C_Type *const systemBus);
 
 #endif /* SOM_REV */
 
+#if (defined(MB_REV) && (MB_REV >= 200))
+
+static int32_t BRD_SM_Pcal9xxxInit(LPI2C_Type *const systemBus);
+
+#endif
+
 /*--------------------------------------------------------------------------*/
 /* Init serial devices                                                      */
 /*--------------------------------------------------------------------------*/
@@ -117,8 +144,11 @@ int32_t BRD_SM_SerialDevicesInit(void)
 {
     int32_t status = SM_ERR_SUCCESS;
     LPI2C_Type *const s_i2cBases[] = LPI2C_BASE_PTRS;
-
-    /* TODO: Port Expander */
+    rgpio_pin_config_t gpioConfig =
+    {
+        kRGPIO_DigitalInput,
+        0U
+    };
 
     if (status == SM_ERR_SUCCESS)
     {
@@ -242,28 +272,15 @@ int32_t BRD_SM_SerialDevicesInit(void)
         {
             status = SM_ERR_HARDWARE_ERROR;
         }
-    }
 
-    if (status == SM_ERR_SUCCESS)
-    {
-        rgpio_pin_config_t gpioConfig =
-        {
-            kRGPIO_DigitalInput,
-            0U
-        };
-
-        /* Init PMIC IRQ */
-        RGPIO_PinInit(GPIO1, BOARD_PF09_GPIO1_IRQNUM, &gpioConfig);
-        RGPIO_SetPinInterruptConfig(GPIO1, BOARD_PF09_GPIO1_IRQNUM, kRGPIO_InterruptOutput0,
-            kRGPIO_InterruptLogicZero);
-/* TODO: Expander IRQ */
-/*
-        RGPIO_PinInit(GPIO1, 14U, &gpioConfig);
-        RGPIO_SetPinInterruptConfig(GPIO1, 14U, kRGPIO_InterruptOutput0,
-            kRGPIO_InterruptLogicZero);
-*/
-    }
-
+	    if (status == SM_ERR_SUCCESS)
+	    {
+		/* Init PMIC IRQ */
+		RGPIO_PinInit(GPIO1, BOARD_PF09_GPIO1_IRQNUM, &gpioConfig);
+		RGPIO_SetPinInterruptConfig(GPIO1, BOARD_PF09_GPIO1_IRQNUM, kRGPIO_InterruptOutput0,
+		    kRGPIO_InterruptLogicZero);
+	    }
+    } 
 #if (defined(SOM_REV) && (SOM_REV >= 200))
     if (status == SM_ERR_SUCCESS)
     {
@@ -276,6 +293,20 @@ int32_t BRD_SM_SerialDevicesInit(void)
     }
 #endif /* SOM_REV */
 
+#if (defined(MB_REV) && (MB_REV >= 200))
+    if (status == SM_ERR_SUCCESS)
+    {
+        status = BRD_SM_Pcal9xxxInit(s_i2cBases[BOARD_I2C_INSTANCE]);
+
+        if (status == SM_ERR_SUCCESS)
+        {
+            RGPIO_PinInit(GPIO1, BOARD_EXP_GPIO1_IRQNUM, &gpioConfig);
+            RGPIO_SetPinInterruptConfig(GPIO1, BOARD_EXP_GPIO1_IRQNUM, kRGPIO_InterruptOutput0,
+                                kRGPIO_InterruptLogicZero);
+        }
+    }
+#endif /* MB_REV */
+
     /* Return status */
     return status;
 }
@@ -286,7 +317,6 @@ int32_t BRD_SM_SerialDevicesInit(void)
 void GPIO1_0_IRQHandler(void)
 {
     uint32_t flags;
-    uint8_t status = 0, val = 0;
 
     /* Get GPIO status */
     flags = RGPIO_GetPinsInterruptFlags(GPIO1, kRGPIO_InterruptOutput0);
@@ -303,21 +333,26 @@ void GPIO1_0_IRQHandler(void)
         }
     }
 
-    /* TODO: */
-#if 0
-    /* Handle PEX_INT interrupt */
-    if ((flags & (0x1U << BOARD_EXP_GPIO1_IRQNUM)) != 0U)
+#if (defined(MB_REV) && (MB_REV >= 200))    /* Handle PEX_INT interrupt */
+    if ((flags & (BIT32(BOARD_EXP_GPIO1_IRQNUM))) != 0U)
     {
         /* Asserts low */
         if (RGPIO_PinRead(GPIO1, BOARD_EXP_GPIO1_IRQNUM) == 0U)
         {
-            /* TODO: */
+            uint32_t status;
+            uint32_t value;
+
+            /* Get PCAL9XXX status */
+            (void) PCAL9XXX_IntStatusGet(&g_pcal9xxxDev, &status);
+
+            /* Get value and Clear PCAL6408A interrupts */
+            (void) PCAL9XXX_InputGet(&g_pcal9xxxDev, &value);
+
+            /* Handle controls interrupts */
+            BRD_SM_ControlHandler(status, value);
         }
     }
-#endif
-
-    /* Handle controls interrupts */
-    BRD_SM_ControlHandler(status, val);
+#endif /* SOM_REV */
 
     /* Adjust dynamic IRQ priority */
     (void) DEV_SM_IrqPrioUpdate();
@@ -385,6 +420,94 @@ static int32_t BRD_SM_Se97bInit(LPI2C_Type *const systemBus)
         status = SM_ERR_HARDWARE_ERROR;
     }
 
+    return status;
+}
+
+#endif
+
+#if (defined(MB_REV) && (MB_REV >= 200))
+
+static int32_t BRD_SM_Pcal9xxxInit(LPI2C_Type *const systemBus)
+{
+    uint32_t status = SM_ERR_SUCCESS;
+    pcal9xxx_config_t pcal9xxxConfig;
+
+    /* Fill in PCAL9539 handle */
+    g_pcal9xxxDev.i2cBase   = systemBus;
+    g_pcal9xxxDev.devAddr   = BOARD_PCAL9XXX_DEV_ADDR;
+    g_pcal9xxxDev.bankCount = 2U;
+
+    /* Init the bus expander */
+    PCAL9XXX_GetDefaultConfig(&g_pcal9xxxDev, &pcal9xxxConfig);
+    /* all outputs are initial low and not latched */
+    pcal9xxxConfig.inputLatch = PCAL9XXX_DIRECTION_MASK;
+    pcal9xxxConfig.direction  = PCAL9XXX_DIRECTION_MASK;
+    pcal9xxxConfig.outPort    = PCAL9XXX_OUTPORT_MASK;
+
+    /* Initialize GPIO expander */
+    if (kStatus_Success != PCAL9XXX_Init(&g_pcal9xxxDev, &pcal9xxxConfig))
+    {
+        status = SM_ERR_HARDWARE_ERROR;
+    }
+    else
+    {
+        if (kStatus_Success != PCAL9XXX_IntMaskSet(&g_pcal9xxxDev, PCAL9XXX_INITIAL_MASK))
+        {
+            status = SM_ERR_HARDWARE_ERROR;
+        }
+    }
+
+    return status;
+}
+
+/*--------------------------------------------------------------------------*/
+/* Set bus expander interrupt mask                                          */
+/*--------------------------------------------------------------------------*/
+int32_t BRD_SM_BusExpMaskSet(uint32_t val, uint32_t mask)
+{
+    static uint32_t cachedMask = PCAL9XXX_INITIAL_MASK;
+    /* if a bit is set, the IRQ is masked */
+    uint32_t newMask = (cachedMask & ~mask) | val;
+    int32_t status = SM_ERR_SUCCESS;
+
+    /* Mask changed? */
+    if (cachedMask != newMask)
+    {
+        if (kStatus_Success == PCAL9XXX_IntMaskSet(&g_pcal9xxxDev, newMask))
+        {
+            cachedMask = newMask;
+        }
+        else
+        {
+            status = SM_ERR_HARDWARE_ERROR;
+        }
+    }
+
+    /* Return status */
+    return status;
+}
+
+int32_t BRD_SM_BusExpOutputSet(uint32_t val, uint32_t mask)
+{
+    static uint32_t cachedOutput = PCAL9XXX_OUTPORT_MASK;
+
+    uint32_t newOutput = cachedOutput | (mask & val);
+    int32_t status = SM_ERR_SUCCESS;
+
+    /* Mask changed? */
+    if (cachedOutput != newOutput)
+    {
+        if (kStatus_Success == PCAL9XXX_OutputSet(&g_pcal9xxxDev, newOutput))
+        {
+            cachedOutput = newOutput;
+        }
+        else
+        {
+            status = SM_ERR_HARDWARE_ERROR;
+        }
+    }
+
+    /* Return status */
     return status;
 }
 

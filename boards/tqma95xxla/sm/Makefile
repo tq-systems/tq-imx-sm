@@ -38,7 +38,8 @@ BOARDS_DIR = $(ROOT_DIR)/boards
 BOARD_DIR = $(BOARDS_DIR)/$(BOARD)
 
 ifdef SOM_REV
-	FLAGS += -DSOM_REV=$(SOM_REV)
+
+FLAGS += -DSOM_REV=$(SOM_REV)
 
 ifeq ($(shell test $(SOM_REV) -ge 200 && echo true),true)
 
@@ -49,12 +50,20 @@ endif
 
 endif
 
+# propagate mainboard revision info from config to source code:
+ifdef MB_REV
+
+FLAGS += -DMB_REV=$(MB_REV)
+
+endif
+
 INCLUDE +=  \
 	-I$(BRD_SM_API_DIR)  \
 	-I$(BOARDS_DIR)  \
 	-I$(BOARD_DIR)  \
 	-I$(BOARD_DIR)/sm \
 	-I$(COMPONENTS_DIR)/clk_time  \
+	-I$(COMPONENTS_DIR)/pcal9xxx  \
 	-I$(COMPONENTS_DIR)/pf09  \
 	-I$(COMPONENTS_DIR)/pf53  \
 	-I$(COMPONENTS_DIR)/rx8130 \
@@ -66,6 +75,7 @@ VPATH +=  \
 	$(BOARD_DIR)  \
 	$(BOARD_DIR)/sm  \
 	$(COMPONENTS_DIR)/clk_time  \
+	$(COMPONENTS_DIR)/pcal9xxx  \
 	$(COMPONENTS_DIR)/pf09  \
 	$(COMPONENTS_DIR)/pf53  \
 	$(COMPONENTS_DIR)/rx8130 \
@@ -81,5 +91,6 @@ OBJS += \
 	$(OUT)/clk_time.o  \
 	$(OUT)/fsl_pf09.o  \
 	$(OUT)/fsl_pf53.o  \
+	$(OUT)/pcal9xxx.o \
 	$(OUT)/rx8130.o \
 	$(OUT)/se97b.o

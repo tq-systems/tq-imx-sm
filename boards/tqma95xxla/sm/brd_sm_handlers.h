@@ -56,6 +56,7 @@
 #include "dev_sm.h"
 #include "fsl_pf09.h"
 #include "fsl_pf53.h"
+#include "pcal9xxx.h"
 #include "rx8130.h"
 #include "se97b.h"
 
@@ -89,6 +90,13 @@ extern SE97B_Type g_se97bDev;
 
 #endif /* SOM_REV */
 
+#if (defined(MB_REV) && (MB_REV >= 200))
+
+/*! Handle to access GPIO expander */
+extern PCAL9XXX_Type g_pcal9xxxDev;
+
+#endif
+
 /*! Array of dynamic priority info for board IRQs */
 extern irq_prio_info_t g_brdIrqPrioInfo[BOARD_NUM_IRQ_PRIO_IDX];
 
@@ -103,6 +111,32 @@ extern uint32_t g_pmicFaultFlags;
  * @return Returns the status (::SM_ERR_SUCCESS = success).
  */
 int32_t BRD_SM_SerialDevicesInit(void);
+
+/*!
+ * Enable/disable bus expander interrupts.
+ *
+ * @param[in]     val      Value to write
+ * @param[in]     mask     Mask of bits to modify
+ *
+ * This function allows a caller to configure the bus expander pins used as
+ * interrupt input.
+ *
+ * @return Returns the status (::SM_ERR_SUCCESS = success).
+ */
+int32_t BRD_SM_BusExpMaskSet(uint32_t val, uint32_t mask);
+
+/*!
+ * Enable/disable bus expander outputs.
+ *
+ * @param[in]     val      Value to write
+ * @param[in]     mask     Mask of bits to modify
+ *
+ * This function allows a caller to configure the bus expander pins used as
+ * output
+ *
+ * @return Returns the status (::SM_ERR_SUCCESS = success).
+ */
+int32_t BRD_SM_BusExpOutputSet(uint32_t val, uint32_t mask);
 
 /*!
  * GPIO 1 interrupt 0 handler.
