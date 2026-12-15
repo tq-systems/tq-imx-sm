@@ -38,7 +38,8 @@ BOARDS_DIR = $(ROOT_DIR)/boards
 BOARD_DIR = $(BOARDS_DIR)/$(BOARD)
 
 ifdef SOM_REV
-	FLAGS += -DSOM_REV=$(SOM_REV)
+
+FLAGS += -DSOM_REV=$(SOM_REV)
 
 ifeq ($(shell test $(SOM_REV) -ge 200 && echo true),true)
 
